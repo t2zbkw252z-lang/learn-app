@@ -17,7 +17,7 @@ jobs:
           java-version: 21
       - name: Fetch icon and generate assets (binary files not in repo)
         run: |
-          curl -L -o /tmp/icon.png https://dl.yuwan2026.online/learn-icon18.png
+          curl -L --retry 5 --retry-all-errors -o /tmp/icon.png https://dl.yuwan2026.online/learn-icon18.png
           mkdir -p www
           cp /tmp/icon.png www/learn-icon18.png
           python3 -m pip install -q pillow
@@ -42,7 +42,7 @@ jobs:
       - name: Build debug APK (directly installable)
         working-directory: android
         run: |
-          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then gradle wrapper; fi
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then gradle wrapper --gradle-version 8.14.3; fi
           chmod +x gradlew
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4

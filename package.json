@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/cli": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.6.2",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
+    "@capacitor/android": "^8.6.2"
+  },
+  "description": "学习库 - 精选整合 Telegram/GitHub 等平台的好软件、项目与技能",
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0"
+  },
+  "name": "learn-app",
+  "scripts": {
+    "sync": "cap sync ios"
+  },
+  "version": "1.0.0"
+}

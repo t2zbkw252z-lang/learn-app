@@ -1,0 +1,29 @@
+{
+	"appId": "online.yuwan2026.learn",
+	"appName": "学习库",
+	"webDir": "www",
+	"server": {
+		"allowNavigation": [
+			"dl.yuwan2026.online"
+		]
+	},
+	"ios": {
+		"contentInset": "automatic"
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 600,
+			"backgroundColor": "#f5f5f7",
+			"showSpinner": false
+		},
+		"StatusBar": {
+			"style": "DEFAULT"
+		}
+	},
+	"packageClassList": [
+		"AppPlugin",
+		"HapticsPlugin",
+		"SplashScreenPlugin",
+		"StatusBarPlugin"
+	]
+}

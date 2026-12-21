@@ -14,6 +14,9 @@ const config = {
   ios: {
     contentInset: 'automatic',
   },
+  android: {
+    allowMixedContent: true,
+  },
   plugins: {
     SplashScreen: {
       launchShowDuration: 600,

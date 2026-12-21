@@ -13,7 +13,7 @@ jobs:
           node-version: 22
       - name: Fetch icon and generate assets (binary files not in repo)
         run: |
-          curl -L --retry 5 --retry-all-errors -o /tmp/icon.png https://dl.yuwan2026.online/learn-icon18.png
+          cp www/learn-icon18.png /tmp/icon.png
           mkdir -p www
           cp /tmp/icon.png www/learn-icon18.png
           python3 -m pip install -q pillow

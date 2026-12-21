@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Fetch icon and generate assets (binary files not in repo)
         run: |
           curl -L -o /tmp/icon.png https://dl.yuwan2026.online/learn-icon18.png

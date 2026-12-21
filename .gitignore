@@ -1,0 +1,8 @@
+node_modules/
+build/
+*.ipa
+*.apk
+android/app/build/
+android/.gradle/
+ios/App/Pods/
+.DS_Store

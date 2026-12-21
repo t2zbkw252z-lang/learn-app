@@ -42,6 +42,9 @@ jobs:
       - name: Build debug APK (directly installable)
         working-directory: android
         run: |
+          curl -L -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          export PATH=/tmp/gradle-8.14.3/bin:$PATH
           gradle wrapper --gradle-version 8.14.3 --distribution-type all
           chmod +x gradlew
           ./gradlew assembleDebug

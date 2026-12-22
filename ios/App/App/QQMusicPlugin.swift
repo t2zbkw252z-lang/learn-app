@@ -173,7 +173,6 @@ final class QQLoginViewController: UIViewController {
         view.backgroundColor = .systemBackground
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             title: "关闭", style: .plain, target: self, action: #selector(closeTapped))
-        presentationController?.preferredCornerRadius = 18
         let cfg = WKWebViewConfiguration()
         cfg.websiteDataStore = .default()
         webView = WKWebView(frame: view.bounds, configuration: cfg)

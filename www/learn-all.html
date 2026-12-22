@@ -10,7 +10,7 @@
 (function(){
 var playing=false,liked=false,raf=null,angle=0;
 var play=document.getElementById('miniPlay'),heart=document.getElementById('miniHeart'),bar=document.getElementById('miniBar'),cover=document.getElementById('miniCover');
-var songs=["https://dl.yuwan2026.online/ouge.mp3","https://dl.yuwan2026.online/zuozhuandeng.mp3","https://dl.yuwan2026.online/ni.mp3","https://dl.yuwan2026.online/qifengle.mp3","https://dl.yuwan2026.online/tonghua.mp3","https://dl.yuwan2026.online/aijiu.mp3","https://dl.yuwan2026.online/coffee.mp3","https://dl.yuwan2026.online/serene.mp3","https://dl.yuwan2026.online/valley.mp3","https://dl.yuwan2026.online/forest.mp3","https://dl.yuwan2026.online/piano-reflections.mp3","https://dl.yuwan2026.online/classical-vibes.mp3","https://dl.yuwan2026.online/sleepy-cat.mp3","https://dl.yuwan2026.online/shengxia.mp3"];songs.sort(function(){return Math.random()-0.5});var idx=0;var audio=new Audio(songs[0]);window.__miniAudio=audio;
+var songs=["https://dl.yuwan2026.online/ouge.mp3","https://dl.yuwan2026.online/zuozhuandeng.mp3","https://dl.yuwan2026.online/ni.mp3","https://dl.yuwan2026.online/qifengle.mp3","https://dl.yuwan2026.online/tonghua.mp3","https://dl.yuwan2026.online/aijiu.mp3","https://dl.yuwan2026.online/coffee.mp3","https://dl.yuwan2026.online/serene.mp3","https://dl.yuwan2026.online/valley.mp3","https://dl.yuwan2026.online/forest.mp3","https://dl.yuwan2026.online/piano-reflections.mp3","https://dl.yuwan2026.online/classical-vibes.mp3","https://dl.yuwan2026.online/sleepy-cat.mp3","https://dl.yuwan2026.online/shengxia.mp3","https://dl.yuwan2026.online/xuebuhui.mp3"];songs.sort(function(){return Math.random()-0.5});var idx=0;var audio=new Audio(songs[0]);window.__miniAudio=audio;
 try{var _t=parseFloat(sessionStorage.getItem("ouge_t")||0);if(_t>0)audio.currentTime=_t;
 if(sessionStorage.getItem("ouge_play")==="1"){audio.play().catch(function(){})}}catch(e){}
 setInterval(function(){try{if(!audio.paused){sessionStorage.setItem("ouge_t",audio.currentTime);sessionStorage.setItem("ouge_play","1")}else{sessionStorage.removeItem("ouge_play")}}catch(e){}},800);
@@ -276,7 +276,7 @@ btn.addEventListener('click',function(e){if(moved){e.stopImmediatePropagation();
 </script>
 <style>#miniWave{gap:3px!important}#miniWave span{width:3px!important}</style><script>
 (function(){
-var names={'/ouge.mp3':'讴歌','/zuozhuandeng.mp3':'左转灯','/ni.mp3':'你','/qifengle.mp3':'起风了','/daoxiang.mp3':'稻香','/tonghua.mp3':'童话','/aijiu.mp3':'爱久见人心','/coffee.mp3':'Coffee','/serene.mp3':'Serene View','/valley.mp3':'Valley Sunset','/forest.mp3':'Forest Mist','/piano-reflections.mp3':'Piano Reflections','/classical-vibes.mp3':'Classical Vibes','/sleepy-cat.mp3':'Sleepy Cat','/shengxia.mp3':'盛夏的果实'};
+var names={'/ouge.mp3':'讴歌','/zuozhuandeng.mp3':'左转灯','/ni.mp3':'你','/qifengle.mp3':'起风了','/daoxiang.mp3':'稻香','/tonghua.mp3':'童话','/aijiu.mp3':'爱久见人心','/coffee.mp3':'Coffee','/serene.mp3':'Serene View','/valley.mp3':'Valley Sunset','/forest.mp3':'Forest Mist','/piano-reflections.mp3':'Piano Reflections','/classical-vibes.mp3':'Classical Vibes','/sleepy-cat.mp3':'Sleepy Cat','/shengxia.mp3':'盛夏的果实','/xuebuhui.mp3':'学不会'};
 var h=document.querySelector('h1');if(!h)return;
 var el=document.createElement('span');el.id='songName';
 el.style.cssText='font-size:15px;font-weight:500;color:#ff6a3d;font-family:Georgia,"Songti SC",serif;margin-left:10px;letter-spacing:1px;align-self:center';

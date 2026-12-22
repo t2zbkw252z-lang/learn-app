@@ -1,7 +1,7 @@
 /** @type {import('@capacitor/cli').CapacitorConfig} */
 const config = {
   appId: 'online.yuwan2026.learn',
-  appName: '学习库',
+  appName: 'Curio',
   webDir: 'www',
   // 本地打包模式（当前）：四页 HTML 打进 App，离线可开、版本冻结为 2026-12-21 版；
   // 缺点：新卡片要重新打包才有。音乐 mp3 走远程流式，不占 IPA 体积。

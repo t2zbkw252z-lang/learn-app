@@ -11,6 +11,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // 后台音频：退出 App 音乐继续放，灵动岛显示歌名（MediaSession 由网页设置）
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         try? AVAudioSession.sharedInstance().setActive(true)
+        // 去掉键盘上方浏览器上下栏（input accessory ^v✓）
+        if let cls = NSClassFromString("WKContentView") {
+            let sel = #selector(getter: UIResponder.inputAccessoryView)
+            if let method = class_getInstanceMethod(cls, sel) {
+                let imp: @convention(block) (AnyObject) -> UIView? = { _ in nil }
+                method_setImplementation(method, imp_implementationWithBlock(imp))
+            }
+        }
         return true
     }
 

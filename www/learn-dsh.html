@@ -58,7 +58,13 @@ audio.addEventListener("ended",nextSong);var _errs=0;audio.addEventListener("pla
 
 
 
-<!-- 磁吸灵动条导航：整段粘贴到 </body> 之前 -->
+<!-- 磁吸灵动条导航：整段粘贴到 <style>/*lf-video*/
+.lf-btn.on-like{background:linear-gradient(180deg,#ffd9e4,#ffc2d4)!important;border-color:#ff8fab!important;color:#e6004c!important;box-shadow:0 6px 18px rgba(255,46,99,.28),inset 0 1px 1px #fff!important}
+.lf-btn.on-fav{background:linear-gradient(180deg,#ffeec2,#ffe29a)!important;border-color:#f5c04e!important;color:#b97a00!important;box-shadow:0 6px 18px rgba(245,166,35,.30),inset 0 1px 1px #fff!important}
+.lf-heart{font-size:15px;z-index:5;animation:lfFloat 1.05s cubic-bezier(.17,.84,.44,1) forwards!important}
+@keyframes lfFloat{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}18%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.15) rotate(var(--r));opacity:0}}
+@media(prefers-color-scheme:dark){.lf-btn.on-like{background:linear-gradient(180deg,#5c1830,#471226)!important;color:#ff8fab!important}.lf-btn.on-fav{background:linear-gradient(180deg,#54400f,#403008)!important;color:#ffd166!important}}
+</style></body> 之前 -->
 <style>
 #ei,#ei *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ei{position:fixed;inset:0;z-index:9999;pointer-events:none;font-family:-apple-system,"PingFang SC",sans-serif}
@@ -230,7 +236,13 @@ handle.addEventListener('click',e=>{if(e.detail===0)show(true)});
 place();show(false);
 })();
 </script>
-<!-- 只给原播放按钮加波纹：粘贴到 </body> 之前 -->
+<!-- 只给原播放按钮加波纹：粘贴到 <style>/*lf-video*/
+.lf-btn.on-like{background:linear-gradient(180deg,#ffd9e4,#ffc2d4)!important;border-color:#ff8fab!important;color:#e6004c!important;box-shadow:0 6px 18px rgba(255,46,99,.28),inset 0 1px 1px #fff!important}
+.lf-btn.on-fav{background:linear-gradient(180deg,#ffeec2,#ffe29a)!important;border-color:#f5c04e!important;color:#b97a00!important;box-shadow:0 6px 18px rgba(245,166,35,.30),inset 0 1px 1px #fff!important}
+.lf-heart{font-size:15px;z-index:5;animation:lfFloat 1.05s cubic-bezier(.17,.84,.44,1) forwards!important}
+@keyframes lfFloat{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}18%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.15) rotate(var(--r));opacity:0}}
+@media(prefers-color-scheme:dark){.lf-btn.on-like{background:linear-gradient(180deg,#5c1830,#471226)!important;color:#ff8fab!important}.lf-btn.on-fav{background:linear-gradient(180deg,#54400f,#403008)!important;color:#ffd166!important}}
+</style></body> 之前 -->
 
 
 
@@ -306,15 +318,15 @@ function load(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){r
 function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
 var likes=load('lf_likes'),favs=load('lf_favs');
 function key(card){var t=card.querySelector('h2,h3,strong');return (t?t.textContent:card.textContent.slice(0,60)).trim().slice(0,80)}
-function burst(btn,emoji){for(var i=0;i<10;i++){var s=document.createElement('span');s.className='lf-heart';s.textContent=emoji;var a=Math.random()*6.283,d=34+Math.random()*44;s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d-16+'px');s.style.setProperty('--r',(Math.random()*90-45)+'deg');btn.appendChild(s);setTimeout(function(el){el.remove()},850,s)}}
+function burst(btn,emoji){for(var i=0;i<14;i++){var s=document.createElement('span');s.className='lf-heart';s.textContent=emoji;s.style.fontSize=(11+Math.random()*13)+'px';s.style.setProperty('--x',(Math.random()*110-55)+'px');s.style.setProperty('--y',(-46-Math.random()*58)+'px');s.style.setProperty('--r',(Math.random()*90-45)+'deg');btn.appendChild(s);setTimeout(function(el){el.remove()},1100,s)}}
 function decorate(){
 document.querySelectorAll('.card').forEach(function(card){
 if(card.querySelector('.lf-row'))return;
 var k=key(card),row=document.createElement('div');row.className='lf-row';
-var lb=document.createElement('button');lb.className='lf-btn'+(likes[k]?' on-like':'');lb.textContent=likes[k]?'❤️ 已点赞':'❤️ 点赞';
-var fb=document.createElement('button');fb.className='lf-btn'+(favs[k]?' on-fav':'');fb.textContent=favs[k]?'⭐ 已收藏':'⭐ 收藏';
-lb.onclick=function(){likes[k]=!likes[k];if(!likes[k])delete likes[k];save('lf_likes',likes);lb.className='lf-btn'+(likes[k]?' on-like':'');lb.textContent=likes[k]?'❤️ 已点赞':'❤️ 点赞';if(likes[k])burst(lb,'❤️');applyFilter()};
-fb.onclick=function(){favs[k]=!favs[k];if(!favs[k])delete favs[k];save('lf_favs',favs);fb.className='lf-btn'+(favs[k]?' on-fav':'');fb.textContent=favs[k]?'⭐ 已收藏':'⭐ 收藏';if(favs[k])burst(fb,'⭐');applyFilter()};
+var lb=document.createElement('button');lb.className='lf-btn'+(likes[k]?' on-like':'');lb.textContent=likes[k]?'❤️ 已点赞':'♡ 点赞';
+var fb=document.createElement('button');fb.className='lf-btn'+(favs[k]?' on-fav':'');fb.textContent=favs[k]?'⭐ 已收藏':'☆ 收藏';
+lb.onclick=function(){likes[k]=!likes[k];if(!likes[k])delete likes[k];save('lf_likes',likes);lb.className='lf-btn'+(likes[k]?' on-like':'');lb.textContent=likes[k]?'❤️ 已点赞':'♡ 点赞';if(likes[k])burst(lb,'❤️');applyFilter()};
+fb.onclick=function(){favs[k]=!favs[k];if(!favs[k])delete favs[k];save('lf_favs',favs);fb.className='lf-btn'+(favs[k]?' on-fav':'');fb.textContent=favs[k]?'⭐ 已收藏':'☆ 收藏';if(favs[k])burst(fb,'⭐');applyFilter()};
 row.appendChild(lb);row.appendChild(fb);card.appendChild(row);
 });
 }

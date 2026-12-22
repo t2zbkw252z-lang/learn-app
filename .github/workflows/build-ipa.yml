@@ -55,7 +55,7 @@ jobs:
           path: learn-app-unsigned.ipa
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.9
+          tag_name: v2.0
           files: learn-app-unsigned.ipa
 
 

@@ -21,7 +21,7 @@ const config = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 600,
+      launchShowDuration: 0,
       backgroundColor: '#f5f5f7',
       showSpinner: false,
     },

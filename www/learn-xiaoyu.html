@@ -874,3 +874,152 @@ new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var nodes=[].conc
 </script>
 
 <script id="curio-ei-splash-js">(function(){function ready(){document.body&&document.body.classList.add('curio-ready')}try{if((location.search||'').indexOf('curio_app=1')>-1){if(document.body)ready();else document.addEventListener('DOMContentLoaded',ready);return}}catch(e){}setTimeout(ready,1880)})();</script>
+
+<style id="curio-qq35-css">
+#qq35{margin:0 0 12px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid rgba(120,110,255,.22);backdrop-filter:blur(8px);overflow:hidden}
+@media(prefers-color-scheme:dark){#qq35{background:rgba(30,32,48,.55)}}
+#qq35Bar{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:none;border:0;color:inherit;font-size:14px;font-weight:700;text-align:left}
+#qq35Bar .sub{font-weight:400;font-size:12px;opacity:.65}
+#qq35Bar .chev{margin-left:auto;transition:transform .25s;opacity:.6}
+#qq35.open #qq35Bar .chev{transform:rotate(180deg)}
+#qq35Body{display:none;padding:0 12px 12px}
+#qq35.open #qq35Body{display:block}
+#qq35Tools{display:flex;gap:8px;margin-bottom:8px}
+#qq35Search{flex:1;min-width:0;border:1px solid rgba(120,110,255,.3);border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.6);color:inherit;font-size:13px}
+@media(prefers-color-scheme:dark){#qq35Search{background:rgba(255,255,255,.08)}}
+#qq35Login{border:0;border-radius:999px;padding:7px 12px;color:#fff;font-weight:700;font-size:12px;background:linear-gradient(100deg,#00b578,#0066ff);white-space:nowrap}
+#qq35List{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.qq35-song{display:flex;width:100%;gap:8px;align-items:center;padding:8px 6px;background:none;border:0;border-bottom:1px solid rgba(120,110,255,.12);color:inherit;text-align:left;font-size:13px}
+.qq35-song .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qq35-song .ar{opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qq35-song .vip{margin-left:auto;color:#c9920a;font-size:10px;font-weight:800;flex:none}
+.qq35-song.on{background:rgba(120,110,255,.16);border-radius:8px}
+#qq35More{width:100%;padding:9px;background:none;border:0;color:#5b5bd6;font-weight:700;font-size:13px}
+#qq35Status{font-size:12px;opacity:.7;margin-top:6px}
+#qq36Tabs{display:flex;gap:8px;margin-bottom:8px}
+#qq36Tabs button{flex:1;border:1px solid rgba(120,110,255,.3);border-radius:999px;padding:7px;background:none;color:inherit;font-size:13px;font-weight:700}
+#qq36Tabs button.on{background:linear-gradient(100deg,#5b5bd6,#8a5cf6);color:#fff;border-color:transparent}
+</style>
+<script id="curio-qq35-js">
+(function(){
+var SONGS=[],LIKE=[],RESULTS=[],mode='like',shown=60,cur=-1,advancing=false,loaded=false,searchTimer=null,searchSeq=0;
+function plugin(){try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.QQMusic}catch(e){return null}}
+function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function build(){
+ var mini=document.getElementById('mini');if(!mini||document.getElementById('qq35'))return;
+ var box=document.createElement('div');box.id='qq35';
+ box.innerHTML='<button id="qq35Bar"><span>♪ QQ音乐流播</span><span class="sub" id="qq35Count">我喜欢575首 · 可搜全库</span><span class="chev">▾</span></button>'
+  +'<div id="qq35Body"><div id="qq36Tabs"><button id="qq36Like" class="on">♥ 我喜欢</button><button id="qq36All">🔎 搜全库</button></div><div id="qq35Tools"><input id="qq35Search" placeholder="搜我喜欢里的歌"><button id="qq35Login">App内登录</button></div>'
+  +'<div id="qq35List"></div><button id="qq35More" style="display:none">加载更多</button><div id="qq35Status"></div></div>';
+ var row=mini.parentNode;row.parentNode.insertBefore(box,row.nextSibling);
+ var st=document.getElementById('qq35Status'),list=document.getElementById('qq35List'),more=document.getElementById('qq35More'),search=document.getElementById('qq35Search');
+ function say(t){st.textContent=t}
+ function filtered(){if(mode==='all')return RESULTS.map(function(s,i){return[s,i]});var q=search.value.trim().toLowerCase();if(!q)return LIKE.map(function(s,i){return[s,i]});return LIKE.map(function(s,i){return[s,i]}).filter(function(x){return (x[0].name+' '+x[0].artist).toLowerCase().indexOf(q)>=0})}
+ function render(){
+  var f=filtered();
+  list.innerHTML=f.slice(0,shown).map(function(x){var s=x[0];return '<button class="qq35-song'+(x[1]===cur?' on':'')+'" data-i="'+x[1]+'"><span>▶</span><span class="nm">'+esc(s.name)+'</span><span class="ar">'+esc(s.artist)+'</span>'+(s.vip?'<span class="vip">VIP</span>':'')+'</button>'}).join('')||'<div style="padding:10px;font-size:13px;opacity:.6">'+(mode==='all'?'输入歌名/歌手搜QQ音乐全库':'没搜到')+'</div>';
+  more.style.display=f.length>shown?'block':'none';
+  more.textContent='加载更多（已显示'+Math.min(shown,f.length)+'/'+f.length+'）';
+  list.querySelectorAll('.qq35-song').forEach(function(b){b.addEventListener('click',function(){SONGS=(mode==='all'?RESULTS:LIKE);playQQ(parseInt(b.getAttribute('data-i'),10),true)})});
+ }
+ more.addEventListener('click',function(){shown+=60;render()});
+ search.addEventListener('input',function(){shown=60;if(mode==='like'){render();return}clearTimeout(searchTimer);var q=search.value.trim();if(!q){RESULTS=[];render();say('输入歌名/歌手，搜QQ音乐全库点播。');return}say('搜QQ音乐全库《'+q+'》…');searchTimer=setTimeout(function(){doSearch(q)},450)});
+ function setMode(m){mode=m;shown=60;document.getElementById('qq36Like').className=m==='like'?'on':'';document.getElementById('qq36All').className=m==='all'?'on':'';search.placeholder=m==='all'?'搜QQ音乐全库：歌名/歌手':'搜我喜欢里的歌';search.value='';if(m==='all'){RESULTS=[];render();say('输入歌名/歌手，搜QQ音乐全库，点歌流播。');search.focus()}else{render();say(plugin()?'点歌现取现播，不下载、不落盘。':'预览里不能流播，装App后App内登录QQ再点歌。共'+LIKE.length+'首。')}}
+ document.getElementById('qq36Like').addEventListener('click',function(){setMode('like')});
+ document.getElementById('qq36All').addEventListener('click',function(){setMode('all')});
+ function doSearch(q){
+  var seq=++searchSeq,cb='__qq36cb'+seq;
+  window[cb]=function(j){try{delete window[cb]}catch(e){}
+   if(seq!==searchSeq)return;
+   var items=(j&&j.data&&j.data.song&&j.data.song.itemlist)||[];
+   RESULTS=items.map(function(x){return{name:x.name,artist:x.singer,mid:x.mid,media_mid:x.mid,vip:true}});
+   shown=60;render();
+   say(RESULTS.length?('全库搜到'+RESULTS.length+'首，点歌流播'+(plugin()?'。':'（预览不能播，装App登录后播）。')):'全库没搜到《'+q+'》，换个关键词。');
+  };
+  var sc=document.createElement('script');
+  sc.src='https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg?key='+encodeURIComponent(q)+'&format=jsonp&jsonpCallback='+cb;
+  sc.onerror=function(){if(seq===searchSeq)say('全库搜索没连上，再试一次。')};
+  document.head.appendChild(sc);setTimeout(function(){sc.remove()},8000);
+ }
+ function load(){
+  if(loaded)return;loaded=true;say('拉我喜欢歌单…');
+  fetch('https://dl.yuwan2026.online/curio-music.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+   LIKE=(j.sources&&j.sources.like&&j.sources.like.songs)||[];SONGS=LIKE;
+   document.getElementById('qq35Count').textContent='我喜欢'+LIKE.length+'首 · 可搜全库';
+   render();
+   if(mode==='like')say(plugin()?'点歌现取现播，不下载、不落盘。':'预览里不能流播，装App后App内登录QQ再点歌。共'+LIKE.length+'首。');
+  }).catch(function(){loaded=false;say('歌单没拉到，收起再展开重试。')});
+ }
+ document.getElementById('qq35Bar').addEventListener('click',function(){box.classList.toggle('open');if(box.classList.contains('open'))load()});
+ document.getElementById('qq35Login').addEventListener('click',function(){
+  var p=plugin();if(!p){say('预览里登不了，装App后在App内登录，不跳QQ音乐。');return}
+  say('打开App内QQ登录…');
+  p.login().then(function(r){say(r&&r.loggedIn?'登录好了，点歌流播。':'没登上，再点一次登录。')}).catch(function(){say('登录没完成，再试一次。')});
+ });
+ function playQQ(i,allowLogin){
+  var p=plugin(),s=SONGS[i];if(!s)return;
+  if(!p){say('预览里不能流播，装App后App内登录QQ再点《'+s.name+'》。');return}
+  cur=i;render();say('取《'+s.name+'》播放流…');
+  p.getPlayUrl({mid:s.mid,mediaMid:s.media_mid||s.mediaMid}).then(function(r){
+   if(!r||!r.url)throw new Error('没拿到播放流');
+   var a=window.__miniAudio;if(!a)throw new Error('播放器没就绪');
+   advancing=false;a.src=r.url;a.load();var pr=a.play();if(pr)pr.catch(function(){});
+   setTimeout(function(){var sn=document.getElementById('songName');if(sn)sn.textContent='♪ '+s.name;if(window.__updMedia)window.__updMedia()},120);
+   say('♪ 正在流播《'+s.name+'》· '+s.artist+'（现取现播，不落盘）');
+  }).catch(function(e){
+   var m=(e&&e.message)||String(e||'');
+   if(allowLogin&&/未登录|登录/.test(m)){say('先在App内登录QQ音乐…');p.login().then(function(r){if(r&&r.loggedIn)playQQ(i,false);else say('没登上，点登录再点歌。')}).catch(function(){say('登录没完成，再试一次。')})}
+   else say('《'+s.name+'》没播成：'+m);
+  });
+ }
+ var a=window.__miniAudio;
+ if(a&&!a.__qq35){a.__qq35=1;a.addEventListener('timeupdate',function(){
+  if(cur<0||advancing||!a.duration||!SONGS.length)return;
+  if(a.duration-a.currentTime<0.35){advancing=true;playQQ((cur+1)%SONGS.length,false)}
+ })}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
+
+<style id="curio-qq37-css">
+#qq35{display:none!important}
+#qq35.qq37show{display:block!important;animation:qq37in .32s cubic-bezier(.22,1.36,.36,1) both}
+@keyframes qq37in{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
+#songName{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+#songName.qq37press{transform:scale(.94);filter:brightness(1.12)}
+</style>
+<script id="curio-qq37-js">
+(function(){
+var timer=null,sx=0,sy=0,fired=false;
+function panel(){return document.getElementById('qq35')}
+function toggle(){
+ var p=panel();if(!p)return;
+ var show=!p.classList.contains('qq37show');
+ p.classList.toggle('qq37show',show);
+ if(show){p.classList.add('open');var bar=document.getElementById('qq35Bar');/* trigger load via open state: click only if needed */ if(bar){bar.click();if(!p.classList.contains('open'))bar.click()}}
+ else{p.classList.remove('open')}
+ try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}
+ try{var h=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(h)h.impact({style:'MEDIUM'})}catch(e){}
+}
+function clearPress(){if(timer){clearTimeout(timer);timer=null}var sn=document.getElementById('songName');if(sn)sn.classList.remove('qq37press')}
+document.addEventListener('pointerdown',function(e){
+ var sn=e.target&&e.target.closest?e.target.closest('#songName'):null;
+ if(!sn)return;
+ sx=e.clientX;sy=e.clientY;fired=false;clearPress();
+ sn.classList.add('qq37press');
+ timer=setTimeout(function(){fired=true;clearPress();toggle()},550);
+},{passive:true});
+document.addEventListener('pointermove',function(e){
+ if(!timer)return;
+ if(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12)clearPress();
+},{passive:true});
+['pointerup','pointercancel','pointerleave'].forEach(function(ev){document.addEventListener(ev,clearPress,{passive:true})});
+document.addEventListener('contextmenu',function(e){
+ if(e.target&&e.target.closest&&e.target.closest('#songName'))e.preventDefault();
+});
+document.addEventListener('click',function(e){
+ if(fired&&e.target&&e.target.closest&&e.target.closest('#songName')){e.preventDefault();e.stopPropagation();fired=false}
+},true);
+})();
+</script>

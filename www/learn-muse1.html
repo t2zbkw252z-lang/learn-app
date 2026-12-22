@@ -311,10 +311,10 @@ function decorate(){
 document.querySelectorAll('.card').forEach(function(card){
 if(card.querySelector('.lf-row'))return;
 var k=key(card),row=document.createElement('div');row.className='lf-row';
-var lb=document.createElement('button');lb.className='lf-btn'+(likes[k]?' on-like':'');lb.textContent=likes[k]?'❤️ 已点赞':'🤍 点赞';
-var fb=document.createElement('button');fb.className='lf-btn'+(favs[k]?' on-fav':'');fb.textContent=favs[k]?'⭐ 已收藏':'☆ 收藏';
-lb.onclick=function(){likes[k]=!likes[k];if(!likes[k])delete likes[k];save('lf_likes',likes);lb.className='lf-btn'+(likes[k]?' on-like':'');lb.textContent=likes[k]?'❤️ 已点赞':'🤍 点赞';if(likes[k])burst(lb,'❤️');applyFilter()};
-fb.onclick=function(){favs[k]=!favs[k];if(!favs[k])delete favs[k];save('lf_favs',favs);fb.className='lf-btn'+(favs[k]?' on-fav':'');fb.textContent=favs[k]?'⭐ 已收藏':'☆ 收藏';if(favs[k])burst(fb,'⭐');applyFilter()};
+var lb=document.createElement('button');lb.className='lf-btn'+(likes[k]?' on-like':'');lb.textContent=likes[k]?'❤️ 已点赞':'❤️ 点赞';
+var fb=document.createElement('button');fb.className='lf-btn'+(favs[k]?' on-fav':'');fb.textContent=favs[k]?'⭐ 已收藏':'⭐ 收藏';
+lb.onclick=function(){likes[k]=!likes[k];if(!likes[k])delete likes[k];save('lf_likes',likes);lb.className='lf-btn'+(likes[k]?' on-like':'');lb.textContent=likes[k]?'❤️ 已点赞':'❤️ 点赞';if(likes[k])burst(lb,'❤️');applyFilter()};
+fb.onclick=function(){favs[k]=!favs[k];if(!favs[k])delete favs[k];save('lf_favs',favs);fb.className='lf-btn'+(favs[k]?' on-fav':'');fb.textContent=favs[k]?'⭐ 已收藏':'⭐ 收藏';if(favs[k])burst(fb,'⭐');applyFilter()};
 row.appendChild(lb);row.appendChild(fb);card.appendChild(row);
 });
 }
@@ -555,3 +555,14 @@ addEventListener('touchcancel',function(){tracking=false;hidePtr()},{passive:tru
 })();
 </script>
 <style id="btnfix">/* 按钮按不动修复：磁吸岛按钮继承父层 pointer-events:none 导致点不了 */#ei .ei-f{pointer-events:auto}#ei.on .ei-f{visibility:visible}.morph-bar .mb-actions{pointer-events:none}.morph-bar:focus-within .mb-actions,.morph-bar.has-text .mb-actions{pointer-events:auto}#curioSplash{pointer-events:none}button,a{touch-action:manipulation}</style>
+<style id="wave-lf-restore">
+#miniWave{height:22px!important;align-items:center!important}
+#miniWave span{height:17px!important;min-height:17px!important;transform-origin:center!important}
+.lf-btn{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.34))!important;backdrop-filter:blur(16px) saturate(1.9);-webkit-backdrop-filter:blur(16px) saturate(1.9);border:1px solid rgba(255,255,255,.75)!important;border-radius:16px!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -8px 14px rgba(0,110,255,.10),0 5px 16px rgba(0,0,0,.09)!important;transition:transform .4s cubic-bezier(.34,2,.64,1),background .25s,box-shadow .25s!important}
+.lf-btn:active{transform:scale(.9)!important}
+.lf-btn.on-like{background:linear-gradient(180deg,rgba(255,120,150,.45),rgba(255,46,99,.28))!important;border-color:rgba(255,46,99,.55)!important;color:#d9003f!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 6px 18px rgba(255,46,99,.30)!important}
+.lf-btn.on-fav{background:linear-gradient(180deg,rgba(255,220,120,.55),rgba(245,166,35,.32))!important;border-color:rgba(245,166,35,.6)!important;color:#b97a00!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 6px 18px rgba(245,166,35,.32)!important}
+.lf-btn.lf-pop{animation:lfPop .45s cubic-bezier(.34,2.2,.64,1)}
+@keyframes lfPop{0%{transform:scale(.88)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+@media(prefers-color-scheme:dark){.lf-btn{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08))!important;border-color:rgba(255,255,255,.28)!important}}
+</style><script>(function(){document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.lf-btn');if(!b)return;b.classList.remove('lf-pop');void b.offsetWidth;b.classList.add('lf-pop')},true)})();</script>

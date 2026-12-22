@@ -3,10 +3,9 @@ const config = {
   appId: 'online.yuwan2026.learn',
   appName: 'Curio',
   webDir: 'www',
-  // 本地打包模式（当前）：四页 HTML 打进 App，离线可开、版本冻结为 2026-12-21 版；
-  // 缺点：新卡片要重新打包才有。音乐 mp3 走远程流式，不占 IPA 体积。
-  // 远程模式（备选）：取消下面 server.url 注释，App 直接开线上 learn-all.html，
-  // 卡片永远最新，但没网打不开、且线上改版会直接影响 App。
+  // 实时更新模式（v1.3）：App 启动先拉 dl.yuwan2026.online 最新 learn 页面，
+  // 成功就用服务器版（新卡片不用重打包），失败/没网用包内页兜底。
+  // loader 在 www 各页头部 curio-realtime 脚本；下拉刷新也拉服务器最新。
   server: {
     // url: 'https://dl.yuwan2026.online/learn-all.html',
     allowNavigation: ['dl.yuwan2026.online'],

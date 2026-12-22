@@ -14,7 +14,7 @@ var songs=["https://dl.yuwan2026.online/ouge.mp3","https://dl.yuwan2026.online/z
 try{var _t=parseFloat(sessionStorage.getItem("ouge_t")||0);if(_t>0)audio.currentTime=_t;
 if(sessionStorage.getItem("ouge_play")==="1"){audio.play().catch(function(){})}}catch(e){}
 setInterval(function(){try{if(!audio.paused){sessionStorage.setItem("ouge_t",audio.currentTime);sessionStorage.setItem("ouge_play","1")}else{sessionStorage.removeItem("ouge_play")}}catch(e){}},800);
-audio.preload="auto";audio.crossOrigin="anonymous";
+audio.preload="auto";audio.removeAttribute("crossorigin");
 function spring(resp,damp){var s={goal:0,stamp:0,start:{x:0,v:0}};
 s.at=function(t){var dt=t-s.stamp;if(dt<0)return{x:s.start.x,v:0};var a=s.start.x-s.goal;if((a===0&&s.start.v===0)||dt>1.6)return{x:s.goal,v:0};var w=2*Math.PI/resp,d=w*damp,f=w*Math.sqrt(1-damp*damp),b=(s.start.v+d*a)/f,e=Math.exp(-d*dt),c=Math.cos(f*dt),sn=Math.sin(f*dt),off=e*(a*c+b*sn),sp=e*f*(b*c-a*sn)-d*off;if(Math.abs(off)<0.0015&&Math.abs(sp)<0.02)return{x:s.goal,v:0};return{x:s.goal+off,v:sp}};
 s.move=function(dest,t,kick){s.start=s.at(t);s.stamp=t;s.start.v+=(kick||0);s.goal=dest};return s}
@@ -23,15 +23,15 @@ function now(){return performance.now()/1000}
 function tick(){var t=now(),g=glyph.at(t).x,h=heartS.at(t).x,p=press.at(t).x;
 play.style.transform='scale('+(1-0.14*p)+')';play.innerHTML="";
 if(heart)heart.style.transform='scale('+(1+0.5*h)+')';if(heart)heart.style.color=liked?'#f41c50':'rgba(255,255,255,.35)';
-var bars=document.querySelectorAll("#miniWave span");bars.forEach(function(b,i){b.style.height=playing?(9+Math.sin(t*2.6-i*0.5)*6+Math.sin(t*4.2-i*0.85)*2.5)+"px":"5px"});if(playing){angle=(angle+2.4)%360;if(cover)cover.style.transform='rotate('+angle+'deg)';if(audio.duration&&bar)bar.style.width=(audio.currentTime/audio.duration*100)+'%'}
+var bars=document.querySelectorAll("#miniWave span");bars.forEach(function(b,i){var _h=playing?(9+Math.sin(t*2.6-i*0.5)*6+Math.sin(t*4.2-i*0.85)*2.5):5;b.style.height="17px";b.style.transform="scaleY("+(_h/17)+")"});if(playing){angle=(angle+2.4)%360;if(cover)cover.style.transform='rotate('+angle+'deg)';if(audio.duration&&bar)bar.style.width=(audio.currentTime/audio.duration*100)+'%'}
 if(playing||Math.abs(glyph.at(t).x-glyph.goal)>0.001||Math.abs(heartS.at(t).x-heartS.goal)>0.001||Math.abs(press.at(t).x-press.goal)>0.001)raf=requestAnimationFrame(tick);else raf=null}
 function kick(){if(!raf)raf=requestAnimationFrame(tick)}
 play.addEventListener('pointerdown',function(){press.move(1,now());kick()});
-play.addEventListener('pointerup',function(){press.move(0,now(),5);playing=!playing;glyph.move(playing?1:0,now());if(playing){if(audio.readyState===0||audio.error)audio.load();var _p=audio.play();if(_p)_p.catch(function(){})}else audio.pause();kick()});
+audio.addEventListener('play',function(){playing=true;glyph.move(1,now());kick()});audio.addEventListener('pause',function(){playing=false;glyph.move(0,now());kick()});play.addEventListener('pointerup',function(){press.move(0,now(),5);if(audio.paused){if(audio.readyState===0||audio.error)audio.load();var _p=audio.play();if(_p)_p.catch(function(){playing=false;glyph.move(0,now());kick()})}else audio.pause();kick()});
 
 function nextSong(){idx=(idx+1)%songs.length;audio.src=songs[idx];audio.load();if(playing){var _p=audio.play();if(_p)_p.catch(function(){})};kick()}
 
-audio.addEventListener("ended",nextSong);window.__nextSong=function(){nextSong();if(!playing){playing=true;audio.play()}};
+audio.addEventListener("ended",nextSong);window.__nextSong=function(){nextSong();if(audio.paused){var _p=audio.play();if(_p)_p.catch(function(){})}};
 })();
 </script>
 
@@ -370,9 +370,9 @@ requestAnimationFrame(f)}f();})();
 </script>
 <script>(function(){var b=document.getElementById("miniPlay");if(!b||document.getElementById("orbDeco"))return;var d=document.createElement("div");d.id="orbDeco";d.innerHTML="<i>✦</i><i>·</i><i>✧</i><i>○</i><i>✦</i>";d.style.cssText="position:absolute;pointer-events:none;z-index:5";b.parentNode.style.position="relative";b.parentNode.appendChild(d);
 var st=document.createElement("style");st.textContent="#orbDeco i{position:absolute;color:#7cc4ff;font-style:normal;text-shadow:0 0 8px #7cc4ff;animation:decoFloat 3s ease-in-out infinite}#orbDeco i:nth-child(1){left:-16px;top:-8px;font-size:14px}#orbDeco i:nth-child(2){left:52px;top:-14px;font-size:22px;animation-delay:.5s}#orbDeco i:nth-child(3){left:58px;top:34px;font-size:12px;animation-delay:1s}#orbDeco i:nth-child(4){left:-12px;top:40px;font-size:10px;animation-delay:1.4s}#orbDeco i:nth-child(5){left:24px;top:-20px;font-size:10px;animation-delay:.8s}@keyframes decoFloat{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-7px);opacity:1}}";document.head.appendChild(st);
-function pos(){var r=b.getBoundingClientRect(),p=b.parentNode.getBoundingClientRect();d.style.left=(r.left-p.left)+"px";d.style.top=(r.top-p.top)+"px";requestAnimationFrame(pos)}pos()})();</script><style>@keyframes decoTwinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}#orbDeco i{animation:decoTwinkle 3.8s ease-in-out infinite!important}</style>
+function pos(){var r=b.getBoundingClientRect(),p=b.parentNode.getBoundingClientRect();d.style.left=(r.left-p.left)+"px";d.style.top=(r.top-p.top)+"px"}pos();addEventListener("resize",pos);setTimeout(pos,600)})();</script><style>@keyframes decoTwinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}#orbDeco i{animation:decoTwinkle 3.8s ease-in-out infinite!important}</style>
 <style>#miniWave span{background:linear-gradient(180deg,#7cc4ff,#0066ff)!important}</style><style>@media (prefers-color-scheme:dark){#miniWave span{background:linear-gradient(180deg,#bfe6ff,#3a8dff)!important}}</style><style>*{-webkit-tap-highlight-color:transparent!important}#miniPlay{outline:none!important;-webkit-user-select:none;user-select:none}</style><script>(function(){function upd(){var sn=document.getElementById("songName");var name=sn?sn.textContent.replace(/^♪\s*/,""):"学习库";if(navigator.mediaSession){navigator.mediaSession.metadata=new MediaMetadata({title:name,artist:"学习库",artwork:[{src:"learn-icon18.png",sizes:"512x512",type:"image/png"}]})}}setInterval(upd,1500);document.addEventListener("play",upd,true)})();</script><style>#miniPlay:active{transform:scale(.88)!important;filter:brightness(1.15)}button:active,a:active{transform:scale(.96)}</style>
-<style>body{padding-top:calc(env(safe-area-inset-top)*0.85)!important}</style><script>
+<script>
 // 学习库 App 原生桥：震动反馈（网页版无此能力，App 内生效）
 (function(){
   function haptic(style){
@@ -386,5 +386,82 @@ function pos(){var r=b.getBoundingClientRect(),p=b.parentNode.getBoundingClientR
     else if(e.target.closest('button,a,.ei-f,.lf-btn'))haptic('LIGHT');
   },true);
   window.__learnHaptic=haptic;
+})();
+</script>
+<style id="v2fix">
+/* 顶框透明：内容顶到状态栏下，不留大白块 */
+body{margin-top:0!important;padding-top:calc(env(safe-area-inset-top)*0.72)!important}
+h1{margin-top:2px!important}
+/* 流畅：合成层动画 */
+#miniPlay{will-change:transform,translate,rotate;transform:translateZ(0)}
+#miniWave span{will-change:transform;transform-origin:center;transition:none!important}
+.card{content-visibility:auto;contain-intrinsic-size:auto 220px}
+/* 歌名 fluid morphing（Web 等效：逐字变体字重/字宽+拉伸+扫光，参数取参考 response/pulse/wave 与 0.044 逐字延迟） */
+#songName{display:inline-flex;align-items:baseline;overflow:visible}
+#songName .fm-ch{display:inline-block;will-change:transform,opacity,filter;transform-origin:50% 85%;
+ background:linear-gradient(100deg,#ff6a3d 20%,#ffb199 42%,#ff6a3d 60%);background-size:220% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+#songName.fm-run .fm-ch{animation:fmMorph .66s cubic-bezier(.22,1.36,.36,1) both;animation-delay:calc(var(--i)*44ms)}
+@keyframes fmMorph{
+ 0%{transform:scaleX(.72) scaleY(1.18) translateY(3px);opacity:0;filter:blur(3px);font-variation-settings:'wght' 300,'wdth' 70;background-position:110% 0}
+ 34%{transform:scaleX(1.045) scaleY(.96) translateY(-1px);opacity:1;filter:blur(0);font-variation-settings:'wght' 820,'wdth' 112}
+ 58%{transform:scaleX(.985) scaleY(1.02);font-variation-settings:'wght' 640,'wdth' 98}
+ 100%{transform:scaleX(1) scaleY(1) translateY(0);opacity:1;font-variation-settings:'wght' 600,'wdth' 100;background-position:-60% 0}}
+@media (prefers-color-scheme:dark){#songName .fm-ch{background-image:linear-gradient(100deg,#ffa07a 20%,#ffd9c4 42%,#ffa07a 60%)}}
+/* 搜索 morphing bar（Web 等效：open 弹簧 17.5/0.61、press 49/0.70 近似曲线，聚焦展开+快捷动作） */
+.morph-bar{position:relative;border-radius:999px!important;height:48px!important;
+ transition:transform .55s cubic-bezier(.22,1.45,.36,1),box-shadow .45s cubic-bezier(.22,1.2,.36,1),background .3s;
+ will-change:transform;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.morph-bar:active{transform:scale(.985)}
+.morph-bar:focus-within{transform:scale(1.015);box-shadow:0 12px 32px rgba(0,90,255,.18),inset 0 1px 1px rgba(255,255,255,.9)}
+.morph-bar .mb-actions{display:flex;gap:6px;align-items:center;overflow:hidden;max-width:0;opacity:0;
+ transform:translateX(14px) scale(.85);transform-origin:right center;
+ transition:max-width .55s cubic-bezier(.22,1.45,.36,1),opacity .3s,transform .55s cubic-bezier(.22,1.45,.36,1)}
+.morph-bar:focus-within .mb-actions,.morph-bar.has-text .mb-actions{max-width:190px;opacity:1;transform:none}
+.mb-chip{border:0;flex:none;padding:7px 11px;border-radius:999px;font-size:13px;font-weight:600;
+ background:rgba(0,110,255,.12);color:#0066ff;transition:transform .3s cubic-bezier(.22,1.8,.36,1)}
+.mb-chip:active{transform:scale(.88)}
+.mb-clear{border:0;flex:none;width:28px;height:28px;border-radius:50%;background:rgba(120,120,128,.25);color:#fff;font-size:14px;line-height:1}
+@media (prefers-color-scheme:dark){.mb-chip{background:rgba(90,160,255,.22);color:#8fc2ff}}
+</style>
+<script id="v2fix-js">
+(function(){
+/* 歌名逐字 morph：监听 songName 文本变化重排 */
+function fluidName(){
+ var sn=document.getElementById('songName');if(!sn||sn.__fm)return;sn.__fm=1;
+ var last='';
+ function render(){
+  var t=sn.textContent.replace(/\u00a0/g,' ');if(!t)return;
+  var animate=t!==last;last=t;
+  sn.innerHTML='';sn.classList.remove('fm-run');void sn.offsetWidth;
+  Array.prototype.forEach.call(t,function(c,i){
+   var s=document.createElement('span');s.className='fm-ch';s.style.setProperty('--i',i);
+   s.textContent=c===' '?'\u00a0':c;sn.appendChild(s)});
+  if(animate)sn.classList.add('fm-run');
+ }
+ new MutationObserver(function(){if(sn.querySelector('.fm-ch')&&sn.textContent.replace(/\u00a0/g,' ')===last)return;render()})
+  .observe(sn,{childList:true,characterData:true,subtree:true});
+ render();
+}
+/* 搜索 morphing bar：快捷动作 */
+function morphSearch(){
+ var inp=document.getElementById('libSearch');if(!inp||inp.__mb)return;inp.__mb=1;
+ var bar=inp.parentNode;bar.classList.add('morph-bar');
+ var act=document.createElement('div');act.className='mb-actions';
+ act.innerHTML='<button type="button" class="mb-chip" data-a="like">❤️</button><button type="button" class="mb-chip" data-a="fav">⭐</button><button type="button" class="mb-clear" data-a="clear" aria-label="清空">×</button>';
+ bar.appendChild(act);
+ inp.addEventListener('input',function(){bar.classList.toggle('has-text',!!inp.value)});
+ act.addEventListener('pointerdown',function(e){e.preventDefault()});
+ act.addEventListener('click',function(e){
+  var a=e.target.getAttribute&&e.target.getAttribute('data-a');if(!a)return;
+  if(a==='clear'){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));bar.classList.remove('has-text');inp.focus();return}
+  var btns=document.querySelectorAll('#lfBar button');
+  var idx=a==='like'?1:2;if(btns[idx])btns[idx].click();
+ });
+}
+/* 流畅：页面隐藏时暂停装饰 rAF 的重绘由浏览器自动节流；波形已改 transform */
+function boot(){fluidName();morphSearch()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+setTimeout(boot,800);
 })();
 </script>

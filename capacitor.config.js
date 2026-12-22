@@ -12,7 +12,10 @@ const config = {
     allowNavigation: ['dl.yuwan2026.online'],
   },
   ios: {
-    contentInset: 'automatic',
+    // never: WebView 顶到状态栏下，页面用 env(safe-area-inset-top) 自己控制，
+    // 避免 automatic 内边距 + 页面 padding 双重叠加大白块；顶框保持透明
+    contentInset: 'never',
+    backgroundColor: '#f5f5f7',
   },
   android: {
     allowMixedContent: true,
@@ -25,6 +28,7 @@ const config = {
     },
     StatusBar: {
       style: 'DEFAULT',
+      overlaysWebView: true,
     },
   },
 };

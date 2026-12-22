@@ -554,3 +554,4 @@ addEventListener('touchend',endTouch,{passive:true});
 addEventListener('touchcancel',function(){tracking=false;hidePtr()},{passive:true});
 })();
 </script>
+<style id="btnfix">/* 按钮按不动修复：磁吸岛按钮继承父层 pointer-events:none 导致点不了 */#ei .ei-f{pointer-events:auto}#ei.on .ei-f{visibility:visible}.morph-bar .mb-actions{pointer-events:none}.morph-bar:focus-within .mb-actions,.morph-bar.has-text .mb-actions{pointer-events:auto}#curioSplash{pointer-events:none}button,a{touch-action:manipulation}</style>

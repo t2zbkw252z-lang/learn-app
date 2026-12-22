@@ -414,16 +414,16 @@ h1{margin-top:2px!important}
  box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 0 0 1px rgba(0,110,255,.08),0 3px 8px rgba(0,60,180,.08)}
 .morph-bar:active{transform:scale(.985)}
 .morph-bar:focus-within{transform:scale(1);box-shadow:inset 0 0 18px rgba(0,110,255,.18),inset 0 1px 1px rgba(255,255,255,.95),inset 0 0 0 1.5px rgba(0,110,255,.35),0 4px 10px rgba(0,60,180,.10)}
-.morph-bar .mb-actions{display:flex;gap:6px;align-items:center;overflow:visible;max-width:0;opacity:0;padding-right:2px;
+.morph-bar #libSearch{min-width:0!important;flex:1 1 0!important}.morph-bar .mb-actions{flex:none;display:flex;gap:6px;align-items:center;overflow:visible;max-width:0;opacity:0;padding-right:2px;
  transform:translateX(10px) scale(.85);transform-origin:right center;
  transition:max-width .55s cubic-bezier(.22,1.45,.36,1),opacity .3s,transform .55s cubic-bezier(.22,1.45,.36,1)}
-.morph-bar:focus-within .mb-actions,.morph-bar.has-text .mb-actions{max-width:180px;opacity:1;transform:none}
+.morph-bar:focus-within .mb-actions,.morph-bar.has-text .mb-actions{max-width:180px;opacity:1;transform:none}.morph-bar.has-text .mb-clear{display:block}
 .mb-chip{border:1px solid rgba(255,255,255,.7);flex:none;width:42px;height:34px;padding:0;border-radius:999px;font-size:16px;line-height:1;
  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));backdrop-filter:blur(14px) saturate(1.8);-webkit-backdrop-filter:blur(14px) saturate(1.8);
  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -6px 12px rgba(0,110,255,.12),0 3px 8px rgba(0,60,180,.12);
  transition:transform .35s cubic-bezier(.34,1.9,.64,1),box-shadow .25s}
 .mb-chip:active{transform:scale(.82) rotate(-4deg);box-shadow:inset 0 2px 8px rgba(0,60,180,.25)}
-.mb-clear{border:0;flex:none;width:28px;height:28px;border-radius:50%;background:rgba(120,120,128,.25);color:#fff;font-size:14px;line-height:1;transition:transform .3s cubic-bezier(.34,1.9,.64,1)}
+.mb-clear{display:none;border:0;flex:none;width:28px;height:28px;border-radius:50%;background:rgba(120,120,128,.25);color:#fff;font-size:14px;line-height:1;transition:transform .3s cubic-bezier(.34,1.9,.64,1)}
 .mb-clear:active{transform:scale(.85)}
 @media (prefers-color-scheme:dark){.mb-chip{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.10));border-color:rgba(255,255,255,.3)}}
 </style>

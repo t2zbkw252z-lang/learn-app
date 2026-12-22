@@ -315,7 +315,7 @@ upd();if(window.__miniAudio){window.__miniAudio.addEventListener("loadstart",upd
 <script>
 (function(){
 function load(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return{}}}
-function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var likes=load('lf_likes'),favs=load('lf_favs');
 function key(card){var t=card.querySelector('h2,h3,strong');return (t?t.textContent:card.textContent.slice(0,60)).trim().slice(0,80)}
 function burst(btn,emoji){for(var i=0;i<14;i++){var s=document.createElement('span');s.className='lf-heart';s.textContent=emoji;s.style.fontSize=(11+Math.random()*13)+'px';s.style.setProperty('--x',(Math.random()*110-55)+'px');s.style.setProperty('--y',(-46-Math.random()*58)+'px');s.style.setProperty('--r',(Math.random()*90-45)+'deg');btn.appendChild(s);setTimeout(function(el){el.remove()},1100,s)}}

@@ -19,7 +19,7 @@ jobs:
           cp www/learn-icon18.png /tmp/icon.png
           mkdir -p www
           cp /tmp/icon.png www/learn-icon18.png
-          python3 -m pip install -q pillow
+          python3 -m pip install -q pillow --break-system-packages
           python3 - <<'PYEOF'
           from PIL import Image
           import os

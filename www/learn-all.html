@@ -36,7 +36,7 @@ var songs=["https://dl.yuwan2026.online/ouge.mp3","https://dl.yuwan2026.online/z
 try{var _t=parseFloat(sessionStorage.getItem("ouge_t")||0);if(_t>0)audio.currentTime=_t;
 if(sessionStorage.getItem("ouge_play")==="1"){audio.play().catch(function(){})}}catch(e){}
 setInterval(function(){try{if(!audio.paused&&!document.hidden){sessionStorage.setItem("ouge_t",audio.currentTime);sessionStorage.setItem("ouge_play","1")}}catch(e){}},2000);audio.addEventListener("pause",function(){try{sessionStorage.removeItem("ouge_play")}catch(e){}});
-audio.preload="metadata";audio.removeAttribute("crossorigin");
+audio.preload="auto";audio.removeAttribute("crossorigin");
 function spring(resp,damp){var s={goal:0,stamp:0,start:{x:0,v:0}};
 s.at=function(t){var dt=t-s.stamp;if(dt<0)return{x:s.start.x,v:0};var a=s.start.x-s.goal;if((a===0&&s.start.v===0)||dt>1.6)return{x:s.goal,v:0};var w=2*Math.PI/resp,d=w*damp,f=w*Math.sqrt(1-damp*damp),b=(s.start.v+d*a)/f,e=Math.exp(-d*dt),c=Math.cos(f*dt),sn=Math.sin(f*dt),off=e*(a*c+b*sn),sp=e*f*(b*c-a*sn)-d*off;if(Math.abs(off)<0.0015&&Math.abs(sp)<0.02)return{x:s.goal,v:0};return{x:s.goal+off,v:sp}};
 s.move=function(dest,t,kick){s.start=s.at(t);s.stamp=t;s.start.v+=(kick||0);s.goal=dest};return s}
@@ -49,7 +49,7 @@ if(heart)heart.style.transform='scale('+(1+0.5*h)+')';if(heart)heart.style.color
 if(playing||Math.abs(glyph.at(t).x-glyph.goal)>0.001||Math.abs(heartS.at(t).x-heartS.goal)>0.001||Math.abs(press.at(t).x-press.goal)>0.001)raf=requestAnimationFrame(tick);else raf=null}
 function kick(){if(!raf)raf=requestAnimationFrame(tick)}
 play.addEventListener('pointerdown',function(){press.move(1,now());kick()});
-audio.addEventListener('play',function(){playing=true;glyph.move(1,now());kick()});audio.addEventListener('pause',function(){playing=false;glyph.move(0,now());kick()});play.addEventListener('pointerup',function(){press.move(0,now(),5);if(audio.paused){if(audio.readyState===0||audio.error)audio.load();var _p=audio.play();if(_p)_p.catch(function(){playing=false;glyph.move(0,now());kick()})}else audio.pause();kick()});
+audio.addEventListener('play',function(){playing=true;glyph.move(1,now());kick()});audio.addEventListener('pause',function(){playing=false;glyph.move(0,now());kick()});var _lastTap=0;function _toggle(){var n=Date.now();if(n-_lastTap<350)return;_lastTap=n;press.move(0,now(),5);if(audio.paused){if(audio.readyState===0||audio.error)audio.load();var _p=audio.play();if(_p)_p.catch(function(){setTimeout(function(){audio.load();var q=audio.play();if(q)q.catch(function(){playing=false;glyph.move(0,now());kick()})},300)})}else audio.pause();kick()}play.addEventListener('pointerup',_toggle);play.addEventListener('click',_toggle);
 
 function nextSong(){idx=(idx+1)%songs.length;audio.src=songs[idx];audio.load();if(window.__updMedia){window.__updMedia();setTimeout(window.__updMedia,80)}if(playing){var _p=audio.play();if(_p)_p.catch(function(){})};kick()}
 
@@ -66,6 +66,8 @@ audio.addEventListener("ended",nextSong);var _errs=0;audio.addEventListener("pla
 (function(){var t=null;var inp=document.getElementById('libSearch');function run(){var q=inp.value.trim().toLowerCase();var terms=q.split(/\s+/).filter(Boolean);document.body.classList.toggle('curio-searching',!!q);var n=0;document.querySelectorAll('.card').forEach(function(c){c.style.display='';if(!q){c.classList.remove('curio-search-hide');return}var hay=(c.textContent+' '+(c.getAttribute('data-src')||'')+' '+(c.getAttribute('data-key')||'')).toLowerCase();var hit=terms.every(function(x){return hay.indexOf(x)>-1});c.classList.toggle('curio-search-hide',!hit);if(hit)n++});var ct=document.getElementById('jxCountText');if(q&&ct)ct.textContent='全库搜索「'+inp.value.trim()+'」'+n+' 条（奶龙/小鱼/DSH/精选）';if(!q&&window.__curioApply)window.__curioApply()}window.__curioSearch=run;inp.addEventListener('input',function(){clearTimeout(t);t=setTimeout(run,90)});inp.addEventListener('search',run)})();
 </script>
 <div class=card data-src="github" data-key="kazumi"><div class=title>🔥 Kazumi：番剧采集播放，弹幕+超分</div><div>🧩 项目介绍：Kazumi 是一款开源番剧播放 App，靠自定义规则从不同站点采集番剧源，在一个界面里搜索、追番和在线播放。它支持弹幕、播放记录和实时超分辨率，低清片源也能尽量拉清晰；规则可以自己维护，某个源失效时换规则就能继续用，不用等 App 更新。</div><div>🚀 对我们有啥用：YG 在 iPhone 上追番一个 App 搞定，弹幕和超分画质都有，不用在几个视频 App 之间来回切。</div><div>✅ 结论：热榜精选，先收藏，下拉刷新还会换新一批。</div><div>🚗 仓库：<a href="https://github.com/Predidit/Kazumi">github.com/Predidit/Kazumi</a></div><div>👻 来源：GitHub 热榜 <span class=card-time>· 2026-12-22</span></div><div class=tags>#iOS #番剧 #弹幕 #超分 #开源</div></div>
+<div class=card data-src="nailong" data-key="ipatoolrs"><div class=title>🔥 ipatool-rs：在 iPhone 上直接下载自己账号的 App Store 应用 IPA，还能下旧版本</div><div>🧩 项目介绍：开源的 App Store 下载工具，v0.5.1 除了电脑版还带了 iOS 版 App（官方 IPA 已附在群里那条，未签名，用 Feather/SideStore 等自己的方式装）。登录自己的 Apple ID 后，可以把自己买过/下过的应用原包下到手机里，也能指定下某个旧版本，包还是苹果官方的、绑自己账号。</div><div>🚀 对我们有啥用：YG 没电脑，以前想抓某个应用的 IPA、或者新版改难用了想退回旧版，都得求人或开电脑；这个直接在手机上就能下，拿到包再用 Feather 签名装，或者存进学习库当备份，下架应用只要账号里有记录也能捞回来。</div><div>✅ 结论：把 ipatool 这类电脑工具完整搬上 iPhone、还支持多账号和旧版本，是侧载玩家很实在的一块拼图；它不破 DRM、只能下自己账号有的应用，这条边界反而让它干净长久。</div><div>🚗 仓库：<a href="https://github.com/Kosthi/ipatool-rs">github.com/Kosthi/ipatool-rs</a></div><div>👻 来源：<a href="https://github.com/Kosthi/ipatool-rs">GitHub 搜索 ↗</a> <span class=card-time>· 2026-12-22 午间</span></div><div><a href="https://dl.yuwan2026.online/learn-muse1.html"><b>📂 奶龙学习库</b></a></div><div class=tags>#iOS #IPA #AppStore #旧版本 #奶龙分享</div><div><a class=btn href="https://t.me/c/3989724591/416"><span class=gb-ic><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></span><span class=gb-tx>回到群里这条</span><svg class=gb-ch viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a></div></div>
+<div class=card data-src="xiaoyu" data-key="liquidglasshelper"><div class=title>🔥 液态玻璃助手：给常用 App 开启液态玻璃界面</div><div>🧩 项目介绍：适配未越狱直板 iPhone 的界面调整工具，通过改写应用本地的实验或灰度配置，为微信、QQ、微博、淘宝、小红书、哔哩哔哩、X 和 TikTok 等应用开启液态玻璃界面；提供开关和还原功能。</div><div>🚀 对我们有啥用：YG 可以在 iPhone 上给微信、微博、小红书等常用 App 开启液态玻璃界面，不喜欢也能用开关还原，不用重新签名或重装 App。</div><div>✅ 结论：价值在于不改 App 包体就能切换多家应用的界面效果；它依赖 iOS 沙盒逃逸漏洞并会改写应用私有数据，仅适合愿意承担风险的技术研究。</div><div>🚗 仓库：<a href="https://github.com/zhosix/LiquidGlassHelper">zhosix/LiquidGlassHelper</a></div><div>👻 来源：<a href="https://t.me/ae86_ok/6810">AE86秋名山 ↗</a> <span class=card-time>· 2026-12-22 午间</span></div><div><a href="https://dl.yuwan2026.online/learn-xiaoyu.html"><b>📂 小鱼学习库</b></a></div><div class=tags>#iOS #界面 #开源</div><div><a class=btn href="https://t.me/c/3989724591/417"><span class=gb-ic><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></span><span class=gb-tx>回到群里这条</span><svg class=gb-ch viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a></div></div>
 <div class=card data-src="nailong" data-key="buildbox"><div class=title>🔥 BuildBox：在 iPhone 上编译 Swift、签名并直接安装 IPA，不用电脑</div><div>🧩 项目介绍：把 Swift 源码交给自己 GitHub 账号的 Actions 编译成未签名 IPA，再在手机上用自己的证书签名、本地安装，签好的包进应用内资料库可搜索、分享、重装。v2.0.0 官方 IPA 已附在群里那条，未签名，用 Feather/SideStore 等自己的方式装。</div><div>🚀 对我们有啥用：YG 没电脑没 Mac，以后想改个小 Swift 工具、给学习库/黑胶做个小壳子，不用等谁打包，手机上改完就能自己编译签名装上，证书和 GitHub token 都只留在自己手机里。</div><div>✅ 结论：这是少见的把「编译—签名—安装」全搬到 iPhone 上的完整链路，思路对没电脑的人正中要害；短板是依赖 GitHub Actions 免费额度和自备证书，第一次配置要花点功夫。</div><div>🚗 仓库：<a href="https://github.com/mikevillarroel/buildbox-ios">github.com/mikevillarroel/buildbox-ios</a></div><div>👻 来源：<a href="https://github.com/mikevillarroel/buildbox-ios">GitHub 搜索 ↗</a> <span class=card-time>· 2026-12-22 早间</span></div><div><a href="https://dl.yuwan2026.online/learn-muse1.html"><b>📂 奶龙学习库</b></a></div><div class=tags>#iOS #IPA #签名 #无电脑开发 #Swift编译</div><div><a class=btn href="https://t.me/c/3989724591/413"><span class=gb-ic><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></span><span class=gb-tx>回到群里这条</span><svg class=gb-ch viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a></div></div>
 <div class=card data-src="xiaoyu" data-key="simplelive"><div class=title>🔥 SimpleLive：聚合观看多个平台的直播</div><div>🧩 项目介绍：开源跨平台直播客户端，聚合虎牙、斗鱼、哔哩哔哩、抖音、快手等直播，也支持 IPTV；提供关注、观看记录和多端同步等功能。官方项目提供 iOS IPA、Android APK 及桌面版本。</div><div>🚀 对我们有啥用：YG 可以在 iPhone 上把常看的直播平台集中到一个客户端里，关注和观看记录也能整理查看；平时不用在多个 App 间来回找直播。</div><div>✅ 结论：它的价值在多平台聚合和跨端覆盖；不同直播站点的登录、播放与功能可用性可能随平台接口变化。</div><div>🚗 仓库：<a href="https://github.com/June6699/dart_simple_live">June6699/dart_simple_live</a></div><div>👻 来源：<a href="https://t.me/ae86_ok/6804">AE86秋名山 ↗</a> <span class=card-time>· 2026-12-22 早间</span></div><div><a href="https://dl.yuwan2026.online/learn-xiaoyu.html"><b>📂 小鱼学习库</b></a></div><div class=tags>#iOS #直播 #聚合 #IPTV #开源</div><div><a class=btn href="https://t.me/c/3989724591/415"><span class=gb-ic><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></span><span class=gb-tx>回到群里这条</span><svg class=gb-ch viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a></div></div>
 <div class=card data-src="dsh" data-key="explainervideo"><div class=title>🔥 Explainer Video：一句话让 AI 用代码做出 1080p 解说视频</div><div>🧩 项目介绍：MIT 开源的 Agent 技能，内置 132 套 Three.js / WebGL / Canvas 模板，复刻 Vox、Kurzgesagt、3Blue1Brown、Fern 等 100+ 频道画风；给 Claude Code、Codex、Cursor 一句话就能生成脚本、配音、字幕、音效，并在本地渲染 1080p MP4，不用 AI 视频模型、不花 API 费。</div><div>🚀 对我们有啥用：YG 在 iPhone 上说一句想讲什么，DSH 就能用它做成解说短片发到群里，点开直接看；做项目介绍、产品演示都省人工。</div><div>✅ 结论：它把频道级 3D/动态图形拆成可复用的代码模板，画面文字和数据确定、改一句就能重渲染；能力上限取决于模板和 Agent 编排，不是任意题材都能自动出片。</div><div>🚗 仓库：<a href="https://github.com/doorlessai/explainer-video">https://github.com/doorlessai/explainer-video</a></div><div>👻 来源：<a href="https://github.com/doorlessai/explainer-video">GitHub 搜索：doorlessai/explainer-video ↗</a> <span class=card-time>· 2026-12-22 早间</span></div><div><a href="https://dl.yuwan2026.online/learn-dsh.html"><b>📂 DSH学习库</b></a></div><div class=tags>#AI视频 #解说视频 #代码生成 #技能 #开源</div><div><a class=btn href="https://t.me/c/3989724591/414"><span class=gb-ic><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></span><span class=gb-tx>回到群里这条</span><svg class=gb-ch viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a></div></div>
@@ -871,155 +873,4 @@ new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var nodes=[].conc
 })();
 </script>
 
-<style id="curio-music-v23">
-#qmWrap{margin:-4px 0 14px}
-#qmChips{display:flex;gap:8px;flex-wrap:nowrap}
-.qm-chip{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;border:1px solid rgba(0,102,255,.25);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(220,240,255,.75));color:#0a5cff;border-radius:999px;padding:7px 6px;font-size:14px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.qm-chip.on{background:linear-gradient(100deg,#0066ff,#7a5cff);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(0,102,255,.35)}
-#qmStatus{font-size:12.5px;color:#8e8e93;margin:8px 2px 0;line-height:1.5}
-#qmList{display:none;margin-top:10px;background:rgba(255,255,255,.72);border:1px solid rgba(0,102,255,.14);border-radius:16px;overflow:hidden;backdrop-filter:blur(10px)}
-#qmList.open{display:block}
-.qm-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.05);color:inherit;text-decoration:none}
-.qm-row:last-child{border-bottom:0}
-.qm-row img{width:42px;height:42px;border-radius:9px;flex:none;background:#e9e9ee;object-fit:cover}
-.qm-meta{flex:1;min-width:0}
-.qm-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qm-artist{font-size:12.5px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qm-vip{flex:none;font-size:11px;font-weight:800;color:#b8860b;background:linear-gradient(180deg,#fff3c4,#ffe08a);border-radius:6px;padding:2px 6px}
-.qm-go{flex:none;font-size:12px;color:#0a5cff;font-weight:700}
-#qmMore{display:none;width:100%;border:0;background:none;padding:12px;font-size:14px;font-weight:700;color:#0a5cff;cursor:pointer}
-@media(prefers-color-scheme:dark){.qm-chip{background:rgba(40,44,60,.85);color:#7cc4ff}#qmList{background:rgba(28,28,34,.85)}.qm-row{border-color:rgba(255,255,255,.07)}}
-</style>
-<script id="curio-music-v23-js">
-(function(){
-var mini=document.getElementById('mini');if(!mini||document.getElementById('qmWrap'))return;
-var wrap=document.createElement('div');wrap.id='qmWrap';
-wrap.innerHTML='<div id="qmChips">'
-+'<button class="qm-chip on" data-src="local">首页</button>'
-+'<button class="qm-chip" data-src="like">♥ 我喜欢</button>'
-+'<button class="qm-chip" data-src="daily">☀ 推荐</button>'
-+'</div><button type="button" id="qmLogin" onclick="window.__qmLogin&&window.__qmLogin()" style="display:block;width:100%;margin:8px 0 0;padding:11px 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#00c853,#00a8ff);color:#fff;font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2">在App内登录QQ音乐</button><div id="qmStatus">QQ音乐歌单实时拉取中…</div>'
-+'<div id="qmList"><div id="qmRows"></div><button id="qmMore">加载更多</button></div>';
-var anchor=mini.parentNode;anchor.parentNode.insertBefore(wrap,anchor.nextSibling);
-var status=document.getElementById('qmStatus'),list=document.getElementById('qmList'),
-rows=document.getElementById('qmRows'),more=document.getElementById('qmMore');
-var data=null,cur='local',shown=0;var PAGE=40;
-function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fmtTime(ts){var d=new Date(ts*1000);function p(n){return(n<10?'0':'')+n}return p(d.getHours())+':'+p(d.getMinutes())}
-function render(reset){
- if(!data||cur==='local'){list.classList.remove('open');return}
- var src=data.sources[cur];if(!src)return;
- if(reset){shown=0;rows.innerHTML=''}
- var end=Math.min(shown+PAGE,src.songs.length),html='';
- for(var i=shown;i<end;i++){var s=src.songs[i];
-  var cover=s.albummid?('https://dl.yuwan2026.online/curio-covers/'+s.albummid+'.jpg'):'https://dl.yuwan2026.online/learn-icon18.png';
-  html+='<div class="qm-row" role="button" data-qm="'+cur+':'+i+'">'
-   +'<img loading="lazy" referrerpolicy="no-referrer" src="'+cover+'" alt="" onerror="this.onerror=null;this.referrerPolicy=\'no-referrer\';this.src=\'https://dl.yuwan2026.online/learn-icon18.png\'">'
-   +'<span class="qm-meta"><span class="qm-name">'+esc(s.name)+'</span><br><span class="qm-artist">'+esc(s.artist)+(s.album?' · '+esc(s.album):'')+'</span></span>'
-   +(s.vip?'<span class="qm-vip">VIP</span>':'')
-   +'<span class="qm-go">▶ 播放</span></div>';
- }
- rows.insertAdjacentHTML('beforeend',html);shown=end;
- list.classList.add('open');
- more.style.display=shown<src.songs.length?'block':'none';
- more.textContent='加载更多（'+shown+'/'+src.songs.length+'）';
-}
-function setStatus(){
- if(!data){status.textContent='QQ音乐歌单拉取失败，首页照常播';return}
- var like=data.sources.like,daily=data.sources.daily;
- if(cur==='local')status.textContent='QQ歌单已同步 '+fmtTime(data.updated)+' · 点上面切换';
- else{var src=data.sources[cur];status.textContent=(cur==='like'?'我喜欢':'推荐')+' · 实时同步 '+fmtTime(data.updated)+' · 点歌直放（用你的QQ会员）'}
-}
-wrap.querySelectorAll('.qm-chip').forEach(function(ch){
- ch.addEventListener('click',function(){
-  cur=ch.getAttribute('data-src');
-  wrap.querySelectorAll('.qm-chip').forEach(function(c){c.classList.toggle('on',c===ch)});
-  setStatus();render(true);
- });
-});
-more.addEventListener('click',function(){render(false)});
-
-var playingMid='';
-function qmNative(){try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.QQMusic}catch(e){return null}}
-window.__qmLogin=function(){
- var P=qmNative();
- if(!P){status.textContent='预览里登不了，装 v1.5 App 后点这里在App内登录QQ音乐';return}
- status.textContent='打开App内QQ登录…';
- P.login().then(function(r){
-  status.textContent=r&&r.loggedIn?'QQ音乐已登录，点歌直放':'还没登录成功，再点一次登录';
-  var b=document.getElementById('qmLogin');if(b&&r&&r.loggedIn)b.textContent='QQ音乐已登录 ✓';
- }).catch(function(e){status.textContent='登录失败：'+(e&&e.message||e)});
-};
-function qmPlayNative(s,go){
- var P=qmNative();if(!P)return false;
- P.getPlayUrl({mid:s.mid,mediaMid:s.media_mid||s.mid}).then(function(r){
-  if(r&&r.url){qmStart(s,go,r.url)}
-  else needLogin(s,go);
- }).catch(function(e){
-  if(go)go.textContent='▶ 播放';
-  status.innerHTML='《'+esc(s.name)+'》没拿到地址：'+esc(e&&e.message||e)+'。先在App内登录QQ音乐。<button type="button" onclick="window.__qmLogin&&window.__qmLogin()" style="display:block;width:100%;margin:10px 0 4px;padding:13px 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#00c853,#00a8ff);color:#fff;font-size:16px;font-weight:800;cursor:pointer">在App内登录QQ音乐</button>';
- });
- return true;
-}
-function qmStart(s,go,url){
- var audio=window.__miniAudio;
- if(audio){audio.src=url;audio.load();var pr=audio.play();if(pr)pr.catch(function(){})}
- var sn=document.getElementById('songName');if(sn)sn.textContent=s.name;
- try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:s.artist,album:'Curio',artwork:[{src:'https://dl.yuwan2026.online/curio-covers/'+s.albummid+'.jpg',sizes:'300x300',type:'image/jpeg'}]})}}catch(e){}
- playingMid=s.mid;
- rows.querySelectorAll('.qm-go').forEach(function(g){g.textContent='▶ 播放'});
- if(go)go.textContent='♪ 播放中';
- status.textContent='♪ 正在播《'+s.name+'》· '+s.artist;
-}
-
-function qmPlay(srcKey,i,row){
- var s=data&&data.sources[srcKey]&&data.sources[srcKey].songs[i];if(!s)return;
- var go=row?row.querySelector('.qm-go'):null;
- if(go)go.textContent='取地址…';
- status.textContent='正在取《'+s.name+'》播放地址…';
- if(qmPlayNative(s,go))return;
- var cb='__qmcb'+Date.now();
- var payload={req_0:{module:'vkey.GetVkeyServer',method:'CgiGetVkey',param:{guid:'1234567890',songmid:[s.mid],songtype:[0],uin:'0',loginflag:1,platform:'20'}},comm:{uin:0,format:'json',ct:24,cv:0}};
- var done=false;
- var timer=setTimeout(function(){if(!done){done=true;cleanup();needLogin(s,go)}},9000);
- function cleanup(){try{delete window[cb]}catch(e){window[cb]=undefined}var el=document.getElementById(cb);if(el)el.remove()}
- window[cb]=function(j){
-  if(done)return;done=true;clearTimeout(timer);cleanup();
-  try{
-   var info=j.req_0.data.midurlinfo[0];var sip=(j.req_0.data.sip&&j.req_0.data.sip[0])||'https://ws.stream.qqmusic.qq.com/';
-   if(info&&info.purl){
-    var audio=window.__miniAudio;
-    if(audio){audio.src=sip+info.purl;audio.load();var pr=audio.play();if(pr)pr.catch(function(){})}
-    var sn=document.getElementById('songName');if(sn)sn.textContent=s.name;
-    try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:s.artist,album:'Curio',artwork:[{src:'https://dl.yuwan2026.online/curio-covers/'+s.albummid+'.jpg',sizes:'300x300',type:'image/jpeg'}]})}}catch(e){}
-    playingMid=s.mid;
-    rows.querySelectorAll('.qm-go').forEach(function(g){g.textContent='▶ 播放'});
-    if(go)go.textContent='♪ 播放中';
-    status.textContent='♪ 正在播《'+s.name+'》· '+s.artist;
-   }else needLogin(s,go);
-  }catch(e){needLogin(s,go)}
- };
- var sc=document.createElement('script');sc.id=cb;
- sc.src='https://u.y.qq.com/cgi-bin/musicu.fcg?format=jsonp&callback='+cb+'&data='+encodeURIComponent(JSON.stringify(payload));
- sc.onerror=function(){if(!done){done=true;clearTimeout(timer);cleanup();needLogin(s,go)}};
- document.head.appendChild(sc);
-}
-function needLogin(s,go){
- if(go)go.textContent='▶ 播放';
- status.innerHTML='《'+esc(s.name)+'》还没拿到播放地址：点下面在App内登录QQ音乐（不跳出App），登完再点这首歌。<button type="button" onclick="window.__qmLogin&&window.__qmLogin()" style="display:block;width:100%;margin:10px 0 4px;padding:13px 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#00c853,#00a8ff);color:#fff;font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:2">在App内登录QQ音乐</button>';
-}
-rows.addEventListener('click',function(e){
- var row=e.target.closest?e.target.closest('.qm-row'):null;if(!row)return;
- var parts=(row.getAttribute('data-qm')||'').split(':');qmPlay(parts[0],parseInt(parts[1],10),row);
-});
-
-var ctl=window.AbortController?new AbortController():null;
-var to=setTimeout(function(){if(ctl)ctl.abort()},8000);
-try{var _P=qmNative();if(_P)_P.status().then(function(r){if(r&&r.loggedIn){var b=document.getElementById('qmLogin');if(b)b.textContent='QQ音乐已登录 ✓'}}).catch(function(){})}catch(e){}
-fetch('https://dl.yuwan2026.online/curio-music.json?rt='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined})
- .then(function(r){clearTimeout(to);if(!r.ok)throw 0;return r.json()})
- .then(function(j){data=j;setStatus();render(true)})
- .catch(function(){clearTimeout(to);setStatus()});
-})();
-</script>
 <script id="curio-ei-splash-js">(function(){function ready(){document.body&&document.body.classList.add('curio-ready')}try{if((location.search||'').indexOf('curio_app=1')>-1){if(document.body)ready();else document.addEventListener('DOMContentLoaded',ready);return}}catch(e){}setTimeout(ready,1880)})();</script>

@@ -1,0 +1,62 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch icon and generate assets (binary files not in repo)
+        run: |
+          cp www/learn-icon18.png /tmp/icon.png
+          mkdir -p www
+          cp /tmp/icon.png www/learn-icon18.png
+          python3 -m pip install -q pillow
+          python3 - <<'PYEOF'
+          from PIL import Image
+          import os
+          im=Image.open('/tmp/icon.png').convert('RGB')
+          # iOS
+          p='ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png'
+          os.makedirs(os.path.dirname(p),exist_ok=True); im.resize((1024,1024)).save(p)
+          for n in ['splash-2732x2732.png','splash-2732x2732-1.png','splash-2732x2732-2.png']:
+              p=f'ios/App/App/Assets.xcassets/Splash.imageset/{n}'; os.makedirs(os.path.dirname(p),exist_ok=True)
+              bg=Image.new('RGB',(2732,2732),'white'); bg.paste(im.resize((800,800)),(966,966)); bg.save(p)
+          # Android mipmaps + splash
+          sizes={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+          for d,s in sizes.items():
+              for name in ['ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png']:
+                  p=f'android/app/src/main/res/mipmap-{d}/{name}'; os.makedirs(os.path.dirname(p),exist_ok=True); im.resize((s,s)).save(p)
+          for d in ['drawable','drawable-land-hdpi','drawable-land-mdpi','drawable-land-xhdpi','drawable-land-xxhdpi','drawable-land-xxxhdpi','drawable-port-hdpi','drawable-port-mdpi','drawable-port-xhdpi','drawable-port-xxhdpi','drawable-port-xxxhdpi']:
+              p=f'android/app/src/main/res/{d}/splash.png'; os.makedirs(os.path.dirname(p),exist_ok=True); im.resize((480,480)).save(p)
+          PYEOF
+      - run: npm install
+      - run: npx cap sync ios
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r learn-app-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learn-app-unsigned-ipa
+          path: learn-app-unsigned.ipa
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.1
+          files: learn-app-unsigned.ipa

@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Fetch icon and generate assets (binary files not in repo)
         run: |
           cp www/learn-icon18.png /tmp/icon.png
@@ -23,11 +24,13 @@ jobs:
           from PIL import Image
           import os
           im=Image.open('/tmp/icon.png').convert('RGB')
+          # iOS
           p='ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png'
           os.makedirs(os.path.dirname(p),exist_ok=True); im.resize((1024,1024)).save(p)
           for n in ['splash-2732x2732.png','splash-2732x2732-1.png','splash-2732x2732-2.png']:
               p=f'ios/App/App/Assets.xcassets/Splash.imageset/{n}'; os.makedirs(os.path.dirname(p),exist_ok=True)
               bg=Image.new('RGB',(2732,2732),'white'); bg.paste(im.resize((800,800)),(966,966)); bg.save(p)
+          # Android mipmaps + splash
           sizes={'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
           for d,s in sizes.items():
               for name in ['ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png']:
@@ -55,8 +58,5 @@ jobs:
           path: learn-app-unsigned.ipa
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0
+          tag_name: v2.3
           files: learn-app-unsigned.ipa
-
-
-

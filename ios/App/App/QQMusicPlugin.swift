@@ -66,7 +66,7 @@ public class QQMusicPlugin: CAPPlugin, CAPBridgedPlugin {
             let vc = QQLoginViewController()
             vc.onClose = { [weak self] in self?.finishLogin() }
             let nav = UINavigationController(rootViewController: vc)
-            nav.modalPresentationStyle = .fullScreen
+            nav.modalPresentationStyle = .pageSheet
             self.loginVC = nav
             self.bridge?.viewController?.present(nav, animated: true)
             // 轮询 cookie，登录成功自动关页回网页

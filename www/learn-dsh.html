@@ -62,7 +62,7 @@ function kick(){if(!raf)raf=requestAnimationFrame(tick)}
 play.addEventListener('pointerdown',function(){press.move(1,now());kick()});
 audio.addEventListener('play',function(){playing=true;glyph.move(1,now());kick()});audio.addEventListener('pause',function(){playing=false;glyph.move(0,now());kick()});var _lastTap=0;function _toggle(){var n=Date.now();if(n-_lastTap<350)return;_lastTap=n;press.move(0,now(),5);if(audio.paused){if(audio.readyState===0||audio.error)audio.load();var _p=audio.play();if(_p)_p.catch(function(){setTimeout(function(){audio.load();var q=audio.play();if(q)q.catch(function(){playing=false;glyph.move(0,now());kick()})},300)})}else audio.pause();kick()}play.addEventListener('pointerup',_toggle);play.addEventListener('click',_toggle);
 
-function nextSong(){idx=(idx+1)%songs.length;audio.src=songs[idx];audio.load();if(window.__updMedia){window.__updMedia();setTimeout(window.__updMedia,80)}if(playing){var _p=audio.play();if(_p)_p.catch(function(){})};kick()}
+function nextSong(){window.__qqName=null;idx=(idx+1)%songs.length;audio.src=songs[idx];audio.load();if(window.__updMedia){window.__updMedia();setTimeout(window.__updMedia,80)}if(playing){var _p=audio.play();if(_p)_p.catch(function(){})};kick()}
 
 audio.addEventListener("ended",nextSong);var _errs=0;audio.addEventListener("playing",function(){_errs=0});audio.addEventListener("error",function(){if(++_errs>=songs.length){playing=false;return}setTimeout(nextSong,400)});window.__nextSong=function(){nextSong();if(audio.paused){var _p=audio.play();if(_p)_p.catch(function(){})}};
 })();
@@ -462,7 +462,7 @@ if(document.hidden||(window.__orbOff))setTimeout(f,600);else requestAnimationFra
 <script>(function(){var b=document.getElementById("miniPlay");if(!b||document.getElementById("orbDeco"))return;var d=document.createElement("div");d.id="orbDeco";d.innerHTML="<i>✦</i><i>·</i><i>✧</i><i>○</i><i>✦</i>";d.style.cssText="position:absolute;pointer-events:none;z-index:5";b.parentNode.style.position="relative";b.parentNode.appendChild(d);
 var st=document.createElement("style");st.textContent="#orbDeco i{position:absolute;color:#7cc4ff;font-style:normal;text-shadow:0 0 8px #7cc4ff;animation:decoFloat 3s ease-in-out infinite}#orbDeco i:nth-child(1){left:-16px;top:-8px;font-size:14px}#orbDeco i:nth-child(2){left:52px;top:-14px;font-size:22px;animation-delay:.5s}#orbDeco i:nth-child(3){left:58px;top:34px;font-size:12px;animation-delay:1s}#orbDeco i:nth-child(4){left:-12px;top:40px;font-size:10px;animation-delay:1.4s}#orbDeco i:nth-child(5){left:24px;top:-20px;font-size:10px;animation-delay:.8s}@keyframes decoFloat{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-7px);opacity:1}}";document.head.appendChild(st);
 function pos(){var r=b.getBoundingClientRect(),p=b.parentNode.getBoundingClientRect();d.style.left=(r.left-p.left)+"px";d.style.top=(r.top-p.top)+"px"}pos();addEventListener("resize",pos);setTimeout(pos,600)})();</script><style>@keyframes decoTwinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}#orbDeco i{animation:decoTwinkle 3.8s ease-in-out infinite!important}</style>
-<style>#miniWave span{background:linear-gradient(180deg,#7cc4ff,#0066ff)!important}</style><style>@media (prefers-color-scheme:dark){#miniWave span{background:linear-gradient(180deg,#bfe6ff,#3a8dff)!important}}</style><style>*{-webkit-tap-highlight-color:transparent!important}#miniPlay{outline:none!important;-webkit-user-select:none;user-select:none}</style><script>(function(){var names={'/ouge.mp3':'讴歌','/zuozhuandeng.mp3':'左转灯','/ni.mp3':'你','/qifengle.mp3':'起风了','/tonghua.mp3':'童话','/aijiu.mp3':'爱久见人心','/coffee.mp3':'Coffee','/swansong.mp3':'Swansong','/bloom.mp3':'Bloom','/anchor.mp3':'Anchor','/release.mp3':'Release','/perfect.mp3':'Perfect','/morning-blue.mp3':'Morning Blue','/shengxia.mp3':'盛夏的果实','/xuebuhui.mp3':'学不会'};function upd(){var a=window.__miniAudio;var name='Curio';if(a&&a.src){for(var k in names){if(a.src.indexOf(k)>-1){name=names[k];break}}}if(name==='Curio'){var sn=document.getElementById('songName');if(sn&&sn.textContent)name=sn.textContent.replace(/^♪\s*/,'').trim()||'Curio'}try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:name,artist:'Curio',album:'Curio',artwork:[{src:'https://dl.yuwan2026.online/learn-icon18.png',sizes:'1024x1024',type:'image/png'}]});navigator.mediaSession.playbackState=(a&&!a.paused)?'playing':'paused'}}catch(e){}}window.__updMedia=upd;function hook(){var a=window.__miniAudio;if(a&&!a.__msHook){a.__msHook=1;['loadstart','loadedmetadata','canplay','playing','play','pause','ended'].forEach(function(ev){a.addEventListener(ev,function(){upd();setTimeout(upd,60);setTimeout(upd,350)})})}upd()}hook();setTimeout(hook,300);setTimeout(hook,1000);var sn=document.getElementById('songName');if(sn)new MutationObserver(function(){upd()}).observe(sn,{childList:true,characterData:true,subtree:true})})();</script><style>#miniPlay:active{transform:scale(.88)!important;filter:brightness(1.15)}button:active,a:active{transform:scale(.96)}</style>
+<style>#miniWave span{background:linear-gradient(180deg,#7cc4ff,#0066ff)!important}</style><style>@media (prefers-color-scheme:dark){#miniWave span{background:linear-gradient(180deg,#bfe6ff,#3a8dff)!important}}</style><style>*{-webkit-tap-highlight-color:transparent!important}#miniPlay{outline:none!important;-webkit-user-select:none;user-select:none}</style><script>(function(){var names={'/ouge.mp3':'讴歌','/zuozhuandeng.mp3':'左转灯','/ni.mp3':'你','/qifengle.mp3':'起风了','/tonghua.mp3':'童话','/aijiu.mp3':'爱久见人心','/coffee.mp3':'Coffee','/swansong.mp3':'Swansong','/bloom.mp3':'Bloom','/anchor.mp3':'Anchor','/release.mp3':'Release','/perfect.mp3':'Perfect','/morning-blue.mp3':'Morning Blue','/shengxia.mp3':'盛夏的果实','/xuebuhui.mp3':'学不会'};function upd(){var a=window.__miniAudio;var name='Curio';if(a&&a.src){for(var k in names){if(a.src.indexOf(k)>-1){name=names[k];break}}}if(window.__qqName&&name==='Curio'){name=window.__qqName}else if(name==='Curio'){var sn=document.getElementById('songName');if(sn&&sn.textContent)name=sn.textContent.replace(/^♪\s*/,'').trim()||'Curio'}try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:name,artist:'Curio',album:'Curio',artwork:[{src:'https://dl.yuwan2026.online/learn-icon18.png',sizes:'1024x1024',type:'image/png'}]});navigator.mediaSession.playbackState=(a&&!a.paused)?'playing':'paused'}}catch(e){}}window.__updMedia=upd;function hook(){var a=window.__miniAudio;if(a&&!a.__msHook){a.__msHook=1;['loadstart','loadedmetadata','canplay','playing','play','pause','ended'].forEach(function(ev){a.addEventListener(ev,function(){upd();setTimeout(upd,60);setTimeout(upd,350)})})}upd()}hook();setTimeout(hook,300);setTimeout(hook,1000);var sn=document.getElementById('songName');if(sn)new MutationObserver(function(){upd()}).observe(sn,{childList:true,characterData:true,subtree:true})})();</script><style>#miniPlay:active{transform:scale(.88)!important;filter:brightness(1.15)}button:active,a:active{transform:scale(.96)}</style>
 <script>
 // 学习库 App 原生桥：震动反馈（网页版无此能力，App 内生效）
 (function(){
@@ -885,3 +885,60 @@ new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var nodes=[].conc
 <script id="curio-ei-splash-js">(function(){function ready(){document.body&&document.body.classList.add('curio-ready')}try{if((location.search||'').indexOf('curio_app=1')>-1){if(document.body)ready();else document.addEventListener('DOMContentLoaded',ready);return}}catch(e){}setTimeout(ready,1880)})();</script>
 
 
+
+<style id="curio-qqsrc-css">
+#qqsrc{margin:10px 0 6px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid rgba(120,110,255,.22);overflow:hidden;font-size:13px}
+@media(prefers-color-scheme:dark){#qqsrc{background:rgba(30,32,48,.7)}}
+#qqsrcBar{display:flex;width:100%;align-items:center;gap:8px;padding:9px 12px;background:none;border:0;font-weight:700;font-size:13px;color:inherit;text-align:left}
+#qqsrcBar .sub{font-weight:400;font-size:11px;opacity:.62}
+#qqsrcBar .chev{margin-left:auto;opacity:.6}
+#qqsrc.open #qqsrcBar .chev{transform:rotate(180deg)}
+#qqsrcBody{display:none;padding:0 12px 12px}
+#qqsrc.open #qqsrcBody{display:block}
+#qqsrcLoginRow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#qqsrcLogin{border:0;border-radius:999px;padding:7px 12px;color:#fff;font-weight:700;font-size:12px;background:linear-gradient(100deg,#00b578,#0066ff);white-space:nowrap}
+#qqsrcSearchRow{display:flex;gap:8px;margin-bottom:8px}
+#qqsrcSearch{flex:1;min-width:0;border:1px solid rgba(120,110,255,.3);border-radius:999px;padding:7px 12px;font-size:13px;background:rgba(255,255,255,.6);color:inherit}
+#qqsrcList{max-height:40vh;overflow:auto}
+.qqsrc-song{display:flex;width:100%;gap:8px;align-items:center;padding:8px 6px;background:none;border:0;border-bottom:1px solid rgba(120,110,255,.12);color:inherit;text-align:left;font-size:13px}
+.qqsrc-song .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qqsrc-song .ar{opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qqsrc-song.on{background:rgba(120,110,255,.16);border-radius:8px}
+#qqsrcStatus{font-size:12px;opacity:.7;margin-top:6px;white-space:pre-wrap}
+#qqsrcQrBox{display:none;text-align:center;padding:10px 0}
+#qqsrcQrBox img{width:160px;height:160px;background:#fff;border-radius:12px;padding:6px}
+</style>
+<script id="curio-qqsrc-js">
+(function(){
+var ITEMS=[],cur=-1,seq=0;
+function plugin(){try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.QQSource)return window.Capacitor.Plugins.QQSource;if(window.Capacitor&&window.Capacitor.registerPlugin){var p=window.Capacitor.registerPlugin('QQSource');window.Capacitor.Plugins=window.Capacitor.Plugins||{};window.Capacitor.Plugins.QQSource=p;return p}}catch(e){}return null}
+function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function build(){
+  if(document.getElementById('qqsrc'))return;
+  var mini=document.getElementById('mini');if(!mini)return;
+  var box=document.createElement('div');box.id='qqsrc';
+  box.innerHTML='<button id="qqsrcBar"><span>♪ QQ 音乐音源</span><span class="sub" id="qqsrcCount">点开搜歌</span><span class="chev">▾</span></button>'
+   +'<div id="qqsrcBody"><div id="qqsrcLoginRow"><button id="qqsrcLogin">QQ 扫码登录</button><span id="qqsrcLoginState"></span></div>'
+   +'<div id="qqsrcQrBox"><img id="qqsrcQr" alt="QQ 登录二维码"><div style="font-size:12px;opacity:.7;margin-top:6px">用手机 QQ 扫一扫登录</div></div>'
+   +'<div id="qqsrcSearchRow"><input id="qqsrcSearch" placeholder="搜歌名/歌手"><button id="qqsrcGo" class="qqsrc-song" style="width:auto;border:0;font-weight:700">搜索</button></div>'
+   +'<div id="qqsrcList"></div><div id="qqsrcStatus"></div></div>';
+  var row=mini.parentNode; row.parentNode.insertBefore(box,row.nextSibling);
+  var st=document.getElementById('qqsrcStatus'),list=document.getElementById('qqsrcList'),inp=document.getElementById('qqsrcSearch'),qrBox=document.getElementById('qqsrcQrBox'),qr=document.getElementById('qqsrcQr'),loginState=document.getElementById('qqsrcLoginState');
+  function say(t){st.textContent=t||''}
+  function refreshStatus(){var p=plugin();if(!p){loginState.textContent='仅 App 内可用';return}p.status().then(function(r){loginState.textContent=r&&r.loggedIn?'已登录':'未登录'}).catch(function(){loginState.textContent='未登录'})}
+  function render(){list.innerHTML=ITEMS.map(function(s,i){return '<button class="qqsrc-song'+(i===cur?' on':'')+'" data-i="'+i+'"><span>▶</span><span class="nm">'+esc(s.name)+'</span><span class="ar">'+esc(s.artist)+'</span></button>'}).join('')||'<div style="padding:10px;font-size:12px;opacity:.6">输入歌名/歌手搜 QQ 音乐</div>';list.querySelectorAll('.qqsrc-song').forEach(function(b){b.addEventListener('click',function(){playIt(parseInt(b.getAttribute('data-i'),10))})})}
+  function search(){var q=inp.value.trim();if(!q)return;var p=plugin();if(!p){say('仅 App 内可用');return}say('搜索中…');p.search({query:q}).then(function(r){ITEMS=(r&&r.items)||[];cur=-1;render();say(ITEMS.length?('搜到 '+ITEMS.length+' 首，点歌在 Curio 播放器里播放'):'没搜到')}).catch(function(e){say('搜索失败：'+((e&&e.message)||e))})}
+  function playIt(i){var p=plugin(),s=ITEMS[i];if(!p||!s)return;cur=i;render();say('取《'+s.name+'》播放地址…');p.getPlayUrl({mid:s.mid,mediaMid:s.mediaMid}).then(function(r){if(!r||!r.url)throw new Error('没拿到播放地址');var a=window.__miniAudio;if(!a)throw new Error('播放器没就绪');window.__qqName=s.name;window.__qqArtist=s.artist;a.src=r.url;a.load();var pr=a.play();if(pr)pr.catch(function(){say('点一下播放键继续')});var sn=document.getElementById('songName');if(sn)sn.textContent='♪ '+s.name;if(window.__updMedia)window.__updMedia();say('正在 Curio 播放器播放《'+s.name+'》')}).catch(function(e){var m=(e&&e.message)||String(e);if(/未登录/.test(m)){say('先在 App 内用 QQ 扫码登录');startLogin()}else say('《'+s.name+'》没播成：'+m)})}
+  function startLogin(){var p=plugin();if(!p){say('仅 App 内可用');return}say('获取 QQ 登录二维码…');p.startLogin().then(function(r){qr.src='data:image/png;base64,'+(r.imageBase64||r.base64);qrBox.style.display='block';say('用手机 QQ 扫码并确认登录');poll()}).catch(function(e){say('二维码获取失败：'+((e&&e.message)||e))})}
+  function poll(){var p=plugin();if(!p)return;p.pollLogin().then(function(r){if(r.status==='waiting'||r.status==='scanned'){setTimeout(poll,1500)}else if(r.status==='done'){qrBox.style.display='none';refreshStatus();say('QQ 登录好了，点歌即可在 Curio 播放器播放')}else if(r.status==='expired'){say('二维码过期了，点扫码登录重来')}else{say('登录：'+((r&&r.message)||'失败'))}}).catch(function(e){say('登录检查失败：'+((e&&e.message)||e))})}
+  document.getElementById('qqsrcBar').addEventListener('click',function(){box.classList.toggle('open');if(box.classList.contains('open')){refreshStatus();if(!ITEMS.length)render()}});
+  document.getElementById('qqsrcLogin').addEventListener('click',startLogin);
+  document.getElementById('qqsrcGo').addEventListener('click',search);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')search()});
+  render();refreshStatus();
+  var a=window.__miniAudio;
+  if(a&&!a.__qqsrc){a.__qqsrc=1;a.addEventListener('timeupdate',function(){if(cur<0||!ITEMS.length)return;if(a.duration&&a.duration-a.currentTime<0.35){cur=(cur+1)%ITEMS.length;playIt(cur)}})}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else setTimeout(build,300);
+})();
+</script>

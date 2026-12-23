@@ -1,5 +1,8 @@
 import Capacitor
 
-/// 普通 Capacitor 桥接控制器（QQ 音乐插件已移除）。
+/// Curio 主控制器：注册 QQ 音乐音源插件。
 class MainViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(QQSourcePlugin())
+    }
 }

@@ -153,7 +153,7 @@ final class LocalAudioServer {
             }
             status = "206 Partial Content"
         }
-        let chunk = data.subdata(in: start...end)
+        let chunk = start <= end ? data.subdata(in: start..<(end + 1)) : Data()
         var h = "HTTP/1.1 \(status)\r\nContent-Type: audio/mpeg\r\nAccept-Ranges: bytes\r\nContent-Length: \(chunk.count)\r\nContent-Range: bytes \(start)-\(end)/\(data.count)\r\nConnection: close\r\n\r\n"
         if status.hasPrefix("200") { h = "HTTP/1.1 \(status)\r\nContent-Type: audio/mpeg\r\nAccept-Ranges: bytes\r\nContent-Length: \(chunk.count)\r\nConnection: close\r\n\r\n" }
         send(conn, h, chunk)

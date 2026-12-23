@@ -21,6 +21,15 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionTaskDelegate
 
     private static let cookieKey = "curio_qq_cookie"
     private static let uinKey = "curio_qq_uin"
+    private static let guidKey = "curio_qq_guid"
+    private func guid() -> String {
+        if let g = UserDefaults.standard.string(forKey: Self.guidKey), !g.isEmpty { return g }
+        var v = ""
+        for i in 0..<10 { v += i == 0 ? String(Int.random(in: 1...9)) : String(Int.random(in: 0...9)) }
+        UserDefaults.standard.set(v, forKey: Self.guidKey)
+        return v
+    }
+
     private static let desktopUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     private static let mobileUA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
 
@@ -340,7 +349,7 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionTaskDelegate
                          "outCharset": "utf-8", "notice": 0, "platform": "yqq.json",
                          "needNewCode": 1, "uin": uin, "g_tk_new_20200303": 5381, "g_tk": 5381],
                 "req_1": ["module": "music.vkey.GetVkey", "method": "UrlGetVkey",
-                          "param": ["guid": "1234567890", "songmid": [mid], "songtype": [0],
+                          "param": ["guid": guid(), "songmid": [mid], "songtype": [0],
                                     "uin": uin, "loginflag": 1, "platform": "20",
                                     "filename": [filename]]],
             ]
@@ -393,6 +402,10 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionTaskDelegate
                 var items: [[String: Any]] = []
                 for x in list {
                     guard let mid = x["songmid"] as? String, !mid.isEmpty else { continue }
+                    // 只保留正常歌曲：MV/电台/节目/短视频的 size320/sizeogg 为 0，排除掉
+                    let s320 = (x["size320"] as? Int) ?? 0
+                    let sogg = (x["sizeogg"] as? Int) ?? 0
+                    if s320 <= 0 && sogg <= 0 { continue }
                     let mediaMid = (x["strMediaMid"] as? String) ?? (x["media_mid"] as? String) ?? mid
                     var artist = ""
                     if let singers = x["singer"] as? [[String: Any]] {

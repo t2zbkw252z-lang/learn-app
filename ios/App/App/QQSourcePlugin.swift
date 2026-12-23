@@ -6,7 +6,7 @@ import Capacitor
 /// 用 cookie 调 musicu.fcg 取 vkey，把可播放直链交给 Curio 自己的播放器。
 /// 登录态存 UserDefaults，下次打开不用再登。只做音源解析，不打开 QQ 音乐 App。
 @objc(QQSourcePlugin)
-public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin {
+public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionTaskDelegate {
     public let identifier = "QQSourcePlugin"
     public let jsName = "QQSource"
     public let pluginMethods: [CAPPluginMethod] = [
@@ -85,7 +85,7 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin {
         let cfg = URLSessionConfiguration.ephemeral
         cfg.httpCookieStorage = nil
         cfg.httpShouldSetCookies = false
-        let session = URLSession(configuration: cfg)
+        let session = URLSession(configuration: cfg, delegate: self, delegateQueue: nil)
         let (data, resp) = try await session.data(for: req)
         let http = resp as? HTTPURLResponse
         var hdrs: [String: String] = [:]
@@ -101,6 +101,14 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin {
             }
         }
         return (data, http?.statusCode ?? 0, hdrs, cookies)
+    }
+
+    // 登录换票要自己读 Location / Set-Cookie，不能自动跟随跳转，否则拿不到 p_skey
+    public func urlSession(_ session: URLSession, task: URLSessionTask,
+                           willPerformHTTPRedirection response: HTTPURLResponse,
+                           newRequest request: URLRequest,
+                           completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
     }
 
     @objc func startLogin(_ call: CAPPluginCall) {

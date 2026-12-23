@@ -49,7 +49,9 @@ public class QQStreamPlugin: CAPPlugin, CAPBridgedPlugin {
            (try? dest.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0 > 10000 {
             return dest
         }
-        guard let url = URL(string: urlStr) else { throw NSError(domain: "QQStream", code: 1, userInfo: [NSLocalizedDescriptionKey: "url 无效"]) }
+        var fixed = urlStr
+        if fixed.hasPrefix("http://") { fixed = "https://" + fixed.dropFirst("http://".count) }
+        guard let url = URL(string: fixed) else { throw NSError(domain: "QQStream", code: 1, userInfo: [NSLocalizedDescriptionKey: "url 无效"]) }
         var req = URLRequest(url: url)
         req.setValue(referer, forHTTPHeaderField: "Referer")
         req.setValue(ua, forHTTPHeaderField: "User-Agent")

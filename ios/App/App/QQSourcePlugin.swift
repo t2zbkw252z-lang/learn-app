@@ -365,39 +365,38 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionTaskDelegate
     @objc func search(_ call: CAPPluginCall) {
         let q = (call.getString("query") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { call.reject("缺少搜索词"); return }
-        let cookie = savedCookie()
-        let uin = savedUin()
         Task {
             do {
-                let payload: [String: Any] = [
-                    "comm": ["cv": 4747474, "ct": 24, "format": "json", "inCharset": "utf-8",
-                             "outCharset": "utf-8", "notice": 0, "platform": "yqq.json",
-                             "needNewCode": 1, "uin": hasLoginCookie(cookie) ? uin : "0",
-                             "g_tk_new_20200303": 5381, "g_tk": 5381],
-                    "req_1": ["module": "music.search.SearchCgiService", "method": "DoSearchForQQMusicMobile",
-                              "param": ["query": q, "num_per_page": 30, "page_num": 1,
-                                        "search_type": 0, "searchid": "0", "grp": 1]],
+                // 老搜索接口：不登录也能搜，返回 song.list 里有 songmid/media_mid/singer
+                var comps = URLComponents(string: "https://c.y.qq.com/soso/fcgi-bin/client_search_cp")!
+                comps.queryItems = [
+                    URLQueryItem(name: "w", value: q),
+                    URLQueryItem(name: "format", value: "json"),
+                    URLQueryItem(name: "n", value: "30"),
+                    URLQueryItem(name: "p", value: "1"),
                 ]
-                let root = try await qqPost(payload, cookie: cookie)
-                guard let r1 = root["req_1"] as? [String: Any],
-                      let d = r1["data"] as? [String: Any],
-                      let body = d["body"] as? [String: Any],
-                      let song = body["song"] as? [String: Any],
+                var req = URLRequest(url: comps.url!)
+                req.setValue("https://y.qq.com/", forHTTPHeaderField: "Referer")
+                req.setValue(Self.mobileUA, forHTTPHeaderField: "User-Agent")
+                let cfg = URLSessionConfiguration.ephemeral
+                cfg.httpCookieStorage = nil
+                cfg.httpShouldSetCookies = false
+                let (data, _) = try await URLSession(configuration: cfg).data(for: req)
+                guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let d = root["data"] as? [String: Any],
+                      let song = d["song"] as? [String: Any],
                       let list = song["list"] as? [[String: Any]] else {
                     call.resolve(["items": []]); return
                 }
                 var items: [[String: Any]] = []
                 for x in list {
-                    guard let mid = x["mid"] as? String else { continue }
-                    var mediaMid = mid
-                    if let file = x["file"] as? [String: Any], let m = file["media_mid"] as? String, !m.isEmpty {
-                        mediaMid = m
-                    }
+                    guard let mid = x["songmid"] as? String, !mid.isEmpty else { continue }
+                    let mediaMid = (x["strMediaMid"] as? String) ?? (x["media_mid"] as? String) ?? mid
                     var artist = ""
                     if let singers = x["singer"] as? [[String: Any]] {
                         artist = singers.compactMap { $0["name"] as? String }.joined(separator: " / ")
                     }
-                    items.append(["name": x["name"] as? String ?? "未知歌曲", "artist": artist, "mid": mid, "mediaMid": mediaMid])
+                    items.append(["name": x["songname"] as? String ?? "未知歌曲", "artist": artist, "mid": mid, "mediaMid": mediaMid])
                 }
                 call.resolve(["items": items])
             } catch {

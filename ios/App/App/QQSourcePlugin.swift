@@ -328,13 +328,13 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionTaskDelegate
     }
 
     private func resolveVkey(mid: String, mediaMid: String, cookie: String, uin: String) async throws -> String {
+        // 参考 MusicPlayer 已验证的 filename 前缀：M800=320k mp3, M500=128k mp3
         let candidates: [(String, String)] = [
-            ("M400", ".mp3"), ("M500", ".mp3"),
-            ("C400", ".m4a"), ("C500", ".m4a")
+            ("M800", "mp3"), ("M500", "mp3"), ("C400", "m4a")
         ]
-        var lastMsg = "没拿到播放地址（会员可能到期或登录失效）"
+        var lastMsg = "没拿到播放地址（可能是会员歌或 cookie 已失效）"
         for (prefix, ext) in candidates {
-            let filename = prefix + mediaMid + ext
+            let filename = prefix + mediaMid + "." + ext
             let payload: [String: Any] = [
                 "comm": ["cv": 4747474, "ct": 24, "format": "json", "inCharset": "utf-8",
                          "outCharset": "utf-8", "notice": 0, "platform": "yqq.json",
@@ -345,17 +345,19 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionTaskDelegate
                                     "filename": [filename]]],
             ]
             let root = try await qqPost(payload, cookie: cookie)
-            guard let r1 = root["req_1"] as? [String: Any],
-                  let d = r1["data"] as? [String: Any],
-                  let info = (d["midurlinfo"] as? [[String: Any]])?.first else {
-                continue
-            }
-            if let purl = info["purl"] as? String, !purl.isEmpty {
+            guard let r1 = root["req_1"] as? [String: Any] else { continue }
+            if let d = r1["data"] as? [String: Any],
+               let info = (d["midurlinfo"] as? [[String: Any]])?.first,
+               let purl = info["purl"] as? String, !purl.isEmpty {
                 let sip = (d["sip"] as? [String])?.first ?? "https://ws.stream.qqmusic.qq.com/"
                 return sip + purl
             }
-            if let msg = r1["msg"] as? String, !msg.isEmpty { lastMsg = msg }
-            if let errType = r1["errtype"] as? String, !errType.isEmpty { lastMsg = "vkey 失败：\(errType)" }
+            var parts: [String] = []
+            if let c = r1["code"] as? Int { parts.append("code=\(c)") }
+            if let msg = r1["msg"] as? String, !msg.isEmpty { parts.append(msg) }
+            if let et = r1["errtype"] as? String, !et.isEmpty { parts.append("errtype=\(et)") }
+            if let ret = (r1["data"] as? [String: Any])?["retcode"] { parts.append("retcode=\(ret)") }
+            if !parts.isEmpty { lastMsg = "vkey 失败：\(parts.joined(separator: " "))" }
         }
         throw NSError(domain: "QQSource", code: 7, userInfo: [NSLocalizedDescriptionKey: lastMsg])
     }

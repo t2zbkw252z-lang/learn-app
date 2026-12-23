@@ -59,6 +59,8 @@ public class QQStreamPlugin: CAPPlugin, CAPBridgedPlugin {
            (try? dest.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0 > 10000 {
             return dest
         }
+        // 旧缓存（可能是之前错误文件名下载到的坏文件）直接删掉重下
+        try? FileManager.default.removeItem(at: dest)
         guard let url = URL(string: urlStr) else { throw NSError(domain: "QQStream", code: 1, userInfo: [NSLocalizedDescriptionKey: "url 无效"]) }
         var req = URLRequest(url: url)
         req.setValue(referer, forHTTPHeaderField: "Referer")

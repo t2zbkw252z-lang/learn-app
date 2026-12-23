@@ -378,39 +378,93 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionTaskDelegate
         guard !q.isEmpty else { call.reject("缺少搜索词"); return }
         Task {
             do {
-                // smartbox 搜索：不依赖登录，返回 song.itemlist(mid/name/singer)
-                var comps = URLComponents(string: "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg")!
-                comps.queryItems = [
-                    URLQueryItem(name: "key", value: q),
-                    URLQueryItem(name: "format", value: "json"),
-                ]
-                var req = URLRequest(url: comps.url!)
-                req.setValue("https://y.qq.com/", forHTTPHeaderField: "Referer")
-                req.setValue(Self.mobileUA, forHTTPHeaderField: "User-Agent")
-                let cfg = URLSessionConfiguration.ephemeral
-                cfg.httpCookieStorage = nil
-                cfg.httpShouldSetCookies = false
-                let (data, _) = try await URLSession(configuration: cfg).data(for: req)
-                guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let d = root["data"] as? [String: Any],
-                      let song = d["song"] as? [String: Any],
-                      let list = song["itemlist"] as? [[String: Any]] else {
-                    call.resolve(["items": []]); return
-                }
                 var items: [[String: Any]] = []
-                for x in list {
-                    guard let mid = x["mid"] as? String, !mid.isEmpty else { continue }
-                    items.append([
-                        "name": x["name"] as? String ?? "未知歌曲",
-                        "artist": x["singer"] as? String ?? "",
-                        "mid": mid,
-                        "mediaMid": mid,
-                    ])
+                // 首选老搜索接口：song.list 里有 songmid + strMediaMid/media_mid（vkey 文件名要 media_mid，不能拿 songmid 顶）
+                if let list = try? await self.searchLegacy(q), !list.isEmpty {
+                    items = list
+                } else {
+                    items = (try? await self.searchSmartbox(q)) ?? []
                 }
                 call.resolve(["items": items])
             } catch {
                 call.reject("搜索失败：\(error.localizedDescription)")
             }
         }
+    }
+
+    private func searchLegacy(_ q: String) async throws -> [[String: Any]] {
+        var comps = URLComponents(string: "https://c.y.qq.com/soso/fcgi-bin/client_search_cp")!
+        comps.queryItems = [
+            URLQueryItem(name: "w", value: q),
+            URLQueryItem(name: "format", value: "json"),
+            URLQueryItem(name: "n", value: "30"),
+            URLQueryItem(name: "p", value: "1"),
+        ]
+        var req = URLRequest(url: comps.url!)
+        req.setValue("https://y.qq.com/", forHTTPHeaderField: "Referer")
+        req.setValue(Self.mobileUA, forHTTPHeaderField: "User-Agent")
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.httpCookieStorage = nil
+        cfg.httpShouldSetCookies = false
+        let (data, _) = try await URLSession(configuration: cfg).data(for: req)
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let d = root["data"] as? [String: Any],
+              let song = d["song"] as? [String: Any],
+              let list = song["list"] as? [[String: Any]] else { return [] }
+        var items: [[String: Any]] = []
+        for x in list {
+            guard let mid = x["songmid"] as? String, !mid.isEmpty else { continue }
+            let s320 = (x["size320"] as? Int) ?? 0
+            let sogg = (x["sizeogg"] as? Int) ?? 0
+            if s320 <= 0 && sogg <= 0 { continue }
+            let mediaMid = (x["strMediaMid"] as? String) ?? (x["media_mid"] as? String) ?? mid
+            var artist = ""
+            if let singers = x["singer"] as? [[String: Any]] {
+                artist = singers.compactMap { $0["name"] as? String }.joined(separator: " / ")
+            }
+            items.append(["name": x["songname"] as? String ?? "未知歌曲", "artist": artist, "mid": mid, "mediaMid": mediaMid])
+        }
+        return items
+    }
+
+    private func searchSmartbox(_ q: String) async throws -> [[String: Any]] {
+        var comps = URLComponents(string: "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg")!
+        comps.queryItems = [
+            URLQueryItem(name: "key", value: q),
+            URLQueryItem(name: "format", value: "json"),
+        ]
+        var req = URLRequest(url: comps.url!)
+        req.setValue("https://y.qq.com/", forHTTPHeaderField: "Referer")
+        req.setValue(Self.mobileUA, forHTTPHeaderField: "User-Agent")
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.httpCookieStorage = nil
+        cfg.httpShouldSetCookies = false
+        let (data, _) = try await URLSession(configuration: cfg).data(for: req)
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let d = root["data"] as? [String: Any],
+              let song = d["song"] as? [String: Any],
+              let list = song["itemlist"] as? [[String: Any]] else { return [] }
+        var items: [[String: Any]] = []
+        for x in list {
+            guard let mid = x["mid"] as? String, !mid.isEmpty else { continue }
+            // smartbox 只有 songmid；再查一次 legacy 拿真实 media_mid
+            let media = (try? await self.mediaMidLookup(name: x["name"] as? String ?? "", mid: mid)) ?? mid
+            items.append([
+                "name": x["name"] as? String ?? "未知歌曲",
+                "artist": x["singer"] as? String ?? "",
+                "mid": mid,
+                "mediaMid": media,
+            ])
+        }
+        return items
+    }
+
+    private func mediaMidLookup(name: String, mid: String) async throws -> String {
+        if name.isEmpty { return mid }
+        let list = try await searchLegacy(name)
+        for x in list where (x["mid"] as? String) == mid {
+            if let m = x["mediaMid"] as? String, !m.isEmpty { return m }
+        }
+        return mid
     }
 }

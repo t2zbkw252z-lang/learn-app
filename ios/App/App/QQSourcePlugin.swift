@@ -378,13 +378,11 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionTaskDelegate
         guard !q.isEmpty else { call.reject("缺少搜索词"); return }
         Task {
             do {
-                // 老搜索接口：不登录也能搜，返回 song.list 里有 songmid/media_mid/singer
-                var comps = URLComponents(string: "https://c.y.qq.com/soso/fcgi-bin/client_search_cp")!
+                // smartbox 搜索：不依赖登录，返回 song.itemlist(mid/name/singer)
+                var comps = URLComponents(string: "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg")!
                 comps.queryItems = [
-                    URLQueryItem(name: "w", value: q),
+                    URLQueryItem(name: "key", value: q),
                     URLQueryItem(name: "format", value: "json"),
-                    URLQueryItem(name: "n", value: "30"),
-                    URLQueryItem(name: "p", value: "1"),
                 ]
                 var req = URLRequest(url: comps.url!)
                 req.setValue("https://y.qq.com/", forHTTPHeaderField: "Referer")
@@ -396,22 +394,18 @@ public class QQSourcePlugin: CAPPlugin, CAPBridgedPlugin, URLSessionTaskDelegate
                 guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                       let d = root["data"] as? [String: Any],
                       let song = d["song"] as? [String: Any],
-                      let list = song["list"] as? [[String: Any]] else {
+                      let list = song["itemlist"] as? [[String: Any]] else {
                     call.resolve(["items": []]); return
                 }
                 var items: [[String: Any]] = []
                 for x in list {
-                    guard let mid = x["songmid"] as? String, !mid.isEmpty else { continue }
-                    // 只保留正常歌曲：MV/电台/节目/短视频的 size320/sizeogg 为 0，排除掉
-                    let s320 = (x["size320"] as? Int) ?? 0
-                    let sogg = (x["sizeogg"] as? Int) ?? 0
-                    if s320 <= 0 && sogg <= 0 { continue }
-                    let mediaMid = (x["strMediaMid"] as? String) ?? (x["media_mid"] as? String) ?? mid
-                    var artist = ""
-                    if let singers = x["singer"] as? [[String: Any]] {
-                        artist = singers.compactMap { $0["name"] as? String }.joined(separator: " / ")
-                    }
-                    items.append(["name": x["songname"] as? String ?? "未知歌曲", "artist": artist, "mid": mid, "mediaMid": mediaMid])
+                    guard let mid = x["mid"] as? String, !mid.isEmpty else { continue }
+                    items.append([
+                        "name": x["name"] as? String ?? "未知歌曲",
+                        "artist": x["singer"] as? String ?? "",
+                        "mid": mid,
+                        "mediaMid": mid,
+                    ])
                 }
                 call.resolve(["items": items])
             } catch {
